@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Cursus médical</title>
-<meta name="description" content="Cursus de la section médicale de Konoha : douze cours, douze exercices et trois tests de passage.">
+<meta name="description" content="Cursus de la section médicale de Konoha : douze cours, douze exercices, trois tests de passage et une grande opération.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&family=Yuji+Boku&display=swap">
@@ -116,7 +116,8 @@ const SETTINGS = {
   sound: true,
   faults: 3,
   body_time: 9,
-  cut_speed: 330
+  cut_speed: 330,
+  operation_locked: false
 };
 
 const W = 480, H = 637;
@@ -1590,6 +1591,7 @@ STAGES.forEach((stage, i) => {
   stage.lessons.forEach(id => PAGES.push({ id }));
   PAGES.push({ id: 'exam' + i, exam: i });
 });
+PAGES.push({ id: 'operation' });
 const LAST = PAGES.length + 1;
 
 let earned = {};
@@ -1601,12 +1603,12 @@ function buildBook() {
   left[1] = '<div class="photo"><i class="tape a"></i><i class="tape b"></i><canvas id="photo_canvas"></canvas><p>Un soin, au camp de base.</p></div>';
   right[0] = `<canvas id="cover_canvas"></canvas><h1>Cursus<br>médical</h1><p class="under">Section médicale de Konoha<br>D’après Tamao Serizawa</p><span class="stamp">医療</span><button id="open" type="button" aria-label="Ouvrir le carnet"></button>`;
   right[1] = `<section class="paper lesson"><h2>Sommaire</h2><p class="under">Trois niveaux, quatre cours chacun, puis un test.</p>` + STAGES.map((stage, i) =>
-    `<p class="rank">${stage.name}</p><ul class="summary">` + stage.lessons.map((id, n) => `<li data-go="${2 + i * 5 + n}">${LESSONS[id].number} ${LESSONS[id].title}</li>`).join('') + `<li data-go="${6 + i * 5}">Test de passage</li></ul>`).join('') + `<p class="note">Lisez à gauche, prouvez-le à droite.</p></section>`;
+    `<p class="rank">${stage.name}</p><ul class="summary">` + stage.lessons.map((id, n) => `<li data-go="${2 + i * 5 + n}">${LESSONS[id].number} ${LESSONS[id].title}</li>`).join('') + `<li data-go="${6 + i * 5}">Test de passage</li></ul>`).join('') + `<p class="rank">Épreuve finale</p><ul class="summary"><li data-go="${LAST}">Grande opération</li></ul><p class="note">Lisez à gauche, prouvez-le à droite.</p></section>`;
   PAGES.forEach((page, i) => {
     const spread = i + 2;
     if (page.exam === undefined) {
       const lesson = LESSONS[page.id];
-      left[spread] = `<section class="paper lesson"><h2>${lesson.title}</h2><p class="under">Cours ${lesson.number}, ${STAGES[Math.floor(i / 5)].name.toLowerCase()}</p><canvas class="drawing" data-drawing="${page.id}"></canvas>${lesson.html}</section>`;
+      left[spread] = `<section class="paper lesson"><h2>${lesson.title}</h2><p class="under">${lesson.under || 'Cours ' + lesson.number + ', ' + STAGES[Math.floor(i / 5)].name.toLowerCase()}</p><canvas class="drawing" data-drawing="${page.id}"></canvas>${lesson.html}</section>`;
     } else {
       const stage = STAGES[page.exam];
       left[spread] = `<section class="paper lesson"><span class="kanji">試</span><h2>Test de passage</h2><p class="under">${stage.name} vers ${stage.next.toLowerCase()}</p><p>Les quatre exercices du niveau, à la suite. Personne ne vous rappellera les règles.</p><p>Une seule faute, et tout recommence depuis le premier.</p><div class="slots">` +
@@ -1700,8 +1702,9 @@ function makeStage(section, number) {
       if (exam && !diploma.hidden) button.hidden = true;
       count.textContent = tries ? 'Essai ' + tries : '';
       const missing = exam ? level.lessons.filter(name => !earned[name]).length : 0;
-      button.disabled = missing > 0;
-      stage.say(exam ? (missing ? 'Il manque ' + ['un', 'deux', 'trois', 'quatre'][missing - 1] + (missing > 1 ? ' cachets.' : ' cachet.') : 'Prenez votre temps. Respirez.') : info.help);
+      const locked = id === 'operation' && SETTINGS.operation_locked && !earned.exam2;
+      button.disabled = missing > 0 || locked;
+      stage.say(exam ? (missing ? 'Il manque ' + ['un', 'deux', 'trois', 'quatre'][missing - 1] + (missing > 1 ? ' cachets.' : ' cachet.') : 'Prenez votre temps. Respirez.') : locked ? 'Réservé aux médecins accomplis.' : info.help);
       if (!exam && earned[id]) addStamp(section, LESSONS[id].stamp, false);
       stage.resize();
     },
@@ -1973,6 +1976,494 @@ function drawLessons() {
     DRAWINGS[canvas.dataset.drawing](ctx, makeRandom(66));
   });
 }
+
+const TRAY = ['syringe', 'cloth', 'scalpel', 'pliers', 'hand', 'needle', 'bandage'];
+const STEPS = [
+  { id: 'sleep', name: 'Endormir', tool: 'syringe', text: 'Endormez-le : maintenez, et relâchez dans la zone verte.' },
+  { id: 'wash', name: 'Désinfecter', tool: 'cloth', text: 'Nettoyez toute la peau avant d’ouvrir.' },
+  { id: 'cut', name: 'Inciser', tool: 'scalpel', text: 'Ouvrez le long du trait, lentement.' },
+  { id: 'open', name: 'Écarter', tool: 'pliers', text: 'Écartez les deux bords, l’un après l’autre.' },
+  { id: 'find', name: 'Explorer', tool: 'hand', text: 'Cherchez les trois lésions avec le Kaiseki Kenshin.' },
+  { id: 'clamp', name: 'Fermer l’artère', tool: 'pliers', text: 'Pincez l’artère des deux côtés, entre deux battements.' },
+  { id: 'pull', name: 'Extraire', tool: 'pliers', text: 'Sortez l’éclat sans toucher les bords.' },
+  { id: 'drain', name: 'Aspirer le poison', tool: 'syringe', text: 'Aspirez la poche de poison. Elle bouge.' },
+  { id: 'antidote', name: 'Antidote', tool: null, text: '' },
+  { id: 'heart', name: 'Arrêt du cœur', tool: 'hand', text: 'Son cœur s’arrête ! Cliquez quand le cercle touche l’anneau.' },
+  { id: 'repair', name: 'Réparer l’artère', tool: 'hand', text: 'Maintenez votre chakra sur le point qui se déplace.' },
+  { id: 'sew', name: 'Recoudre', tool: 'needle', text: 'Recousez de haut en bas : muscle, tissus, puis peau.' },
+  { id: 'wrap', name: 'Bander', tool: 'bandage', text: 'Trois tours de bandage, à la bonne tension.' }
+];
+
+function makeTrace(path, room) {
+  const trace = {
+    path, index: 0, held: false, fast: 0, last: { x: 0, y: 0 },
+    update(p, dt) {
+      if (!p.down) trace.held = false;
+      if (p.clicked && Math.hypot(p.x - path[trace.index][0], p.y - path[trace.index][1]) < 26) { trace.held = true; trace.fast = 0; trace.last = { x: p.x, y: p.y }; }
+      if (!trace.held) return '';
+      trace.fast = mix(trace.fast, Math.hypot(p.x - trace.last.x, p.y - trace.last.y) / dt, Math.min(1, dt * 9));
+      trace.last = { x: p.x, y: p.y };
+      let near = trace.index, best = 1e9;
+      for (let i = trace.index; i <= Math.min(path.length - 1, trace.index + 12); i++) { const d = Math.hypot(p.x - path[i][0], p.y - path[i][1]); if (d < best) { best = d; near = i; } }
+      if (trace.fast > SETTINGS.cut_speed || best > room) { trace.held = false; p.down = false; return best > room ? 'slip' : 'fast'; }
+      trace.index = near;
+      return near >= path.length - 2 ? 'done' : '';
+    }
+  };
+  return trace;
+}
+
+function drawItem(ctx, kind, x, y, size, angle) {
+  if (kind !== 'cloth' && kind !== 'hand') return drawTool(ctx, kind, x, y, size, angle);
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(size, size);
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 2.5;
+  ctx.lineJoin = 'round';
+  if (kind === 'cloth') {
+    ctx.fillStyle = '#f1ecdf';
+    ctx.beginPath();
+    [[-34, -26], [30, -30], [36, 24], [-28, 30]].forEach(p => ctx.lineTo(p[0], p[1]));
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.lineWidth = 1.5;
+    for (const n of [-12, 2, 16]) { ctx.beginPath(); ctx.moveTo(-28, n); ctx.lineTo(30, n - 4); ctx.stroke(); }
+  } else {
+    drawGlow(ctx, 0, 0, 56, '90,200,150', .9);
+    circle(ctx, 0, 0, 19, '#fbfffb');
+    ctx.strokeStyle = GREEN;
+    ctx.beginPath();
+    ctx.arc(0, 0, 19, 0, 7);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function operationExercise(stage) {
+  const field = { x: 34, y: 170, w: 412, h: 258 }, cx = 240, cy = 298;
+  const slots = TRAY.map((kind, i) => ({ kind, x: 36 + i * 59, y: 438, w: 54, h: 66 }));
+  const gauges = [
+    { id: 'blood', name: 'Sang', order: 'Transfusion en cours.', color: '#a3261b' },
+    { id: 'sleep', name: 'Sommeil', order: 'Sédatif en cours.', color: '#4a3a5e' },
+    { id: 'life', name: 'Chakra', order: 'Transfert de chakra en cours.', color: GREEN }
+  ].map((gauge, i) => Object.assign(gauge, { x: 36 + i * 138, y: 88, w: 132, h: 42 }));
+  const vitals = { blood: 1, sleep: 1, life: 1 };
+  const cutPath = [], pullPath = [], dirt = [], stitches = [];
+  for (let i = 0; i <= 90; i++) { const t = i / 90; cutPath.push([cx + Math.sin(t * 6) * 9, 194 + t * 208]); }
+  for (let i = 0; i <= 60; i++) { const t = i / 60; pullPath.push([198 + t * 45 + Math.sin(t * 6) * 15 * Math.sin(Math.PI * t), 290 - t * 88]); }
+  for (let row = 0; row < 4; row++) for (let i = 0; i < 5; i++) dirt.push({ x: 140 + i * 50 + Math.random() * 10, y: 206 + row * 58 + Math.random() * 10, size: 15 + Math.random() * 9, amount: 1 });
+  for (let i = 0; i < 12; i++) { const n = i % 4; stitches.push([cx + (n % 2 ? 1 : -1) * (46 - Math.floor(i / 4) * 11), 222 + n * 50]); }
+  const spots = [{ x: 198, y: 290, name: 'Un éclat de kunai.' }, { x: 240, y: 345, name: 'L’artère est percée.' }, { x: 305, y: 278, name: 'Une poche de poison.' }];
+  const clamps = [{ x: 185, y: 346 }, { x: 295, y: 336 }];
+  const cut = makeTrace(cutPath, 20), pull = makeTrace(pullPath, 18), sides = [0, 0];
+  const sick = shuffle(POISONS.cases)[0];
+  const options = shuffle([POISONS.options.find(option => option.id === sick.answer)].concat(shuffle(POISONS.options.filter(option => option.id !== sick.answer)).slice(0, 3)));
+  options.forEach((option, i) => { options[i] = Object.assign({}, option, { x: 50 + (i % 2) * 194, y: 316 + Math.floor(i / 2) * 54, w: 186, h: 46 }); });
+  let step = 0, tool = null, time = 0, clock = 0, errors = 0, note = '', note_time = 0, flash = 0, dose = 0, drained = 0, repaired = 0, sewn = 0, wraps = 0, beats = 0, ring = 0, wait = 0, busy = null, busy_time = 0, grabbed = -1, last = { x: 0, y: 0 };
+
+  const now = () => STEPS[step].id;
+  const after = id => step > STEPS.findIndex(item => item.id === id);
+  const beat = () => .5 + .5 * Math.sin(time * 4.4);
+  const pocket = () => ({ x: spots[2].x + Math.sin(time * 1.5) * 24, y: spots[2].y + Math.sin(time * 2.2) * 17 });
+  const onArtery = t => ({ x: (1 - t) * (1 - t) * 130 + 2 * t * (1 - t) * 240 + t * t * 350, y: (1 - t) * (1 - t) * 340 + 2 * t * (1 - t) * 360 + t * t * 320 });
+  const wound = () => onArtery(.5 + .24 * Math.sin(time * 1.1));
+  const tension = () => .5 + .5 * Math.sin(time * 2.5);
+  function talk(text) { note = text; note_time = 2.2; }
+  function hurt(amount, reason, vital) {
+    vitals[vital || 'life'] -= amount;
+    errors++;
+    flash = 1;
+    playBad();
+    talk(reason);
+  }
+  function next() {
+    step++;
+    wait = .5;
+    stage.pointer.down = false;
+    note_time = 0;
+    playGood();
+    if (step < STEPS.length) return;
+    step = STEPS.length - 1;
+    stage.win();
+    stage.say('Il vivra. ' + Math.floor(clock / 60) + ' min ' + Math.floor(clock % 60) + ' s, ' + (errors ? errors + (errors > 1 ? ' erreurs.' : ' erreur.') : 'aucune erreur.'));
+  }
+
+  function useTool(p, dt, clicked) {
+    const id = now(), moved = clicked ? 0 : Math.hypot(p.x - last.x, p.y - last.y);
+    if (id === 'sleep') {
+      if (p.down) { dose += dt * .33; if (dose > 1) { dose = .3; p.down = false; hurt(.2, 'Surdose ! Son cœur ralentit.'); } }
+      else if (dose > .85) { dose = .3; hurt(.15, 'Trop de sédatif.'); }
+      else if (dose > .62) next();
+    } else if (id === 'wash') {
+      if (p.down) dirt.forEach(spot => { if (Math.hypot(p.x - spot.x, p.y - spot.y) < 36) spot.amount = Math.max(0, spot.amount - Math.min(moved, 40) * .012); });
+      if (dirt.every(spot => spot.amount < .08)) next();
+    } else if (id === 'cut' || id === 'pull') {
+      const state = (id === 'cut' ? cut : pull).update(p, dt);
+      if (state === 'done') next();
+      else if (state) hurt(.13, state === 'fast' ? 'Geste trop brusque.' : id === 'cut' ? 'La lame a dérapé.' : 'L’éclat a touché les chairs.', 'blood');
+    } else if (id === 'open') {
+      if (clicked) { const side = p.x < cx ? 0 : 1; grabbed = Math.hypot(p.x - handle(side), p.y - cy) < 30 ? side : -1; }
+      if (!p.down) grabbed = -1;
+      if (grabbed >= 0) {
+        const aim = clamp(((grabbed ? p.x - cx : cx - p.x) - 10) / 108, 0, 1);
+        sides[grabbed] += clamp(aim - sides[grabbed], 0, dt * .8);
+      }
+      if (sides[0] > .94 && sides[1] > .94) { sides[0] = sides[1] = 1; next(); }
+    } else if (id === 'find') {
+      if (!clicked) return;
+      const spot = spots.find(item => !item.found && Math.hypot(p.x - item.x, p.y - item.y) < 24);
+      if (!spot) return hurt(.07, 'Il n’y a rien ici.');
+      spot.found = true;
+      playGood();
+      talk(spot.name);
+      if (spots.every(item => item.found)) next();
+    } else if (id === 'clamp') {
+      if (!clicked) return;
+      const place = clamps.find(item => !item.closed && Math.hypot(p.x - item.x, p.y - item.y) < 25);
+      if (!place) return;
+      if (beat() > .5) return hurt(.13, 'En plein battement : le sang jaillit.', 'blood');
+      place.closed = true;
+      playGood();
+      if (clamps.every(item => item.closed)) next();
+    } else if (id === 'drain') {
+      const place = pocket();
+      if (p.down && Math.hypot(p.x - place.x, p.y - place.y) < 27) drained += dt / 3.6;
+      else if (p.down && clicked) hurt(.06, 'Vous avez piqué à côté.');
+      if (drained >= 1) next();
+    } else if (id === 'heart') {
+      if (!clicked) return;
+      if (Math.abs(ring - .32) < .12) { beats++; ring = 1; playGood(); if (beats >= 6) { vitals.life = Math.max(vitals.life, .45); next(); } else talk('Encore ! ' + ['cinq', 'quatre', 'trois', 'deux', 'une'][beats - 1] + ' fois.'); }
+      else { ring = 1; hurt(.07, 'À contretemps.'); }
+    } else if (id === 'repair') {
+      const place = wound();
+      if (p.down && Math.hypot(p.x - place.x, p.y - place.y) < 25) repaired += dt / 5;
+      if (repaired >= 1) next();
+    } else if (id === 'sew') {
+      if (!clicked) return;
+      const base = Math.floor(sewn / 4) * 4, pick = [0, 1, 2, 3].map(n => base + n).findIndex(n => n >= sewn && Math.hypot(p.x - stitches[n][0], p.y - stitches[n][1]) < 20);
+      if (pick < 0) return;
+      if (base + pick !== sewn) return hurt(.07, 'Un point a été sauté.');
+      sewn++;
+      playGood();
+      if (sewn >= 12) next();
+      else if (sewn % 4 === 0) talk(sewn === 4 ? 'Le muscle tient. Les tissus.' : 'Les tissus tiennent. La peau.');
+    } else if (id === 'wrap') {
+      if (!clicked) return;
+      const value = tension();
+      if (value < .36 || value > .68) return hurt(.06, value > .5 ? 'Trop serré.' : 'Trop lâche.');
+      wraps++;
+      playGood();
+      if (wraps >= 3) next();
+    }
+  }
+  const handle = side => cx + (side ? 1 : -1) * (14 + sides[side] * 106);
+
+  function drawInside(ctx) {
+    const id = now(), left = 118 * sides[0], right = 118 * sides[1];
+    if (left + right < 4) return;
+    const closing = id === 'sew' ? 1 - .75 * sewn / 12 : after('sew') ? 0 : 1;
+    if (!closing) return;
+    ctx.save();
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, Math.max(2, right * closing), 106, 0, -Math.PI / 2, Math.PI / 2);
+    ctx.ellipse(cx, cy, Math.max(2, left * closing), 106, 0, Math.PI / 2, Math.PI * 1.5);
+    ctx.closePath();
+    ctx.fillStyle = id === 'sew' ? ['#8a3a2e', '#b77d68', '#d9b48f'][Math.min(2, Math.floor(sewn / 4))] : '#6f231b';
+    ctx.fill();
+    ctx.save();
+    ctx.clip();
+    if (id !== 'sew') {
+      ctx.fillStyle = '#8f4a38';
+      shape(ctx, smooth([[110, 230], [180, 196], [262, 206], [286, 246], [240, 306], [160, 322], [112, 300]], 6));
+      ctx.fillStyle = '#b98a6d';
+      shape(ctx, smooth([[270, 220], [330, 210], [366, 270], [330, 316], [272, 310], [262, 262]], 6));
+      ctx.lineCap = 'round';
+      const closed = clamps.every(item => item.closed) && !after('repair');
+      for (const line of [[19 + (closed ? 0 : beat() * 6), INK], [14 + (closed ? 0 : beat() * 6), closed ? '#7d5a55' : '#b8362a']]) {
+        ctx.lineWidth = line[0];
+        ctx.strokeStyle = line[1];
+        ctx.beginPath();
+        ctx.moveTo(130, 340);
+        ctx.quadraticCurveTo(240, 360, 350, 320);
+        ctx.stroke();
+      }
+      if (spots[1].found && !after('repair')) { ctx.fillStyle = '#3c0d09'; shape(ctx, [[226, 344], [238, 340], [256, 345], [240, 350]]); }
+      if (spots[1].found && !closed && !after('repair')) for (let i = 0; i < 7; i++) { const t = (time * 1.4 + i / 7) % 1; ctx.globalAlpha = 1 - t; circle(ctx, 240 + Math.sin(i * 2.6) * 34 * t, 345 - 50 * t + 80 * t * t, 5, '#c23a28'); }
+      ctx.globalAlpha = 1;
+      if (spots[2].found && drained < 1) { const place = pocket(), size = 9 + 17 * (1 - drained); drawGlow(ctx, place.x, place.y, size * 2, '150,190,60', .6); circle(ctx, place.x, place.y, size, INK); circle(ctx, place.x, place.y, size - 3, sick.color); }
+      if (id === 'pull') {
+        ctx.lineJoin = 'round';
+        for (const line of [[42, '#4a120d'], [36, '#e8c6ae']]) { ctx.lineWidth = line[0]; ctx.strokeStyle = line[1]; ctx.beginPath(); pullPath.forEach(point => ctx.lineTo(point[0], point[1])); ctx.stroke(); }
+      }
+      if (spots[0].found && !after('pull')) {
+        const point = pullPath[pull.index];
+        ctx.fillStyle = '#c3c6ca';
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        [[-5, 13], [-9, -4], [1, -17], [9, -2], [4, 12]].forEach(p => ctx.lineTo(point[0] + p[0], point[1] + p[1]));
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+      if (id === 'find' || id === 'open') { ctx.fillStyle = 'rgba(52,8,6,.55)'; ctx.fillRect(field.x, field.y, field.w, field.h); }
+    }
+    ctx.restore();
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = INK;
+    ctx.stroke();
+    ctx.restore();
+    clamps.forEach(item => { if (item.closed && !after('repair')) drawTool(ctx, 'pliers', item.x, item.y + 26, .6, 0); });
+  }
+
+  function drawTarget(ctx, x, y, radius) {
+    ctx.strokeStyle = '#5fd0a0';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, 7);
+    ctx.stroke();
+  }
+
+  function drawStep(ctx) {
+    const id = now(), p = stage.pointer;
+    if (id === 'sleep') {
+      drawTarget(ctx, cx, cy, 24 + Math.sin(time * 4) * 3);
+      ctx.fillStyle = 'rgba(25,22,28,.25)';
+      ctx.fillRect(402, 196, 18, 206);
+      ctx.fillStyle = 'rgba(31,111,84,.6)';
+      ctx.fillRect(402, 402 - .85 * 206, 18, .23 * 206);
+      ctx.fillStyle = INK;
+      ctx.fillRect(406, 402 - Math.min(1, dose) * 206, 10, Math.min(1, dose) * 206);
+    } else if (id === 'wash') {
+      dirt.forEach(spot => { ctx.globalAlpha = spot.amount * .6; circle(ctx, spot.x, spot.y, spot.size, '#7a5a3c'); });
+      ctx.globalAlpha = 1;
+    } else if (id === 'cut') {
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = GREEN;
+      ctx.lineWidth = 3;
+      ctx.setLineDash([8, 8]);
+      ctx.beginPath();
+      cutPath.slice(cut.index).forEach(point => ctx.lineTo(point[0], point[1]));
+      ctx.stroke();
+      ctx.setLineDash([]);
+      if (!cut.held) drawTarget(ctx, cutPath[cut.index][0], cutPath[cut.index][1], 14);
+    } else if (id === 'open') {
+      [0, 1].forEach(side => { if (sides[side] <= .94) drawTarget(ctx, handle(side), cy, 17); });
+    } else if (id === 'find') {
+      const near = spots.filter(item => !item.found).reduce((best, item) => Math.min(best, Math.hypot(p.x - item.x, p.y - item.y)), 999), force = clamp(1 - near / 90, 0, 1);
+      if (tool === 'hand') drawGlow(ctx, p.x, p.y, 50 + force * 45 * (.6 + .4 * Math.sin(time * (4 + force * 14))), near < 24 ? '255,150,90' : '150,240,195', .85);
+    } else if (id === 'clamp') {
+      clamps.forEach(item => { if (item.closed) return; ctx.globalAlpha = beat() > .5 ? .3 : 1; drawTarget(ctx, item.x, item.y, 20 + beat() * 8); ctx.globalAlpha = 1; });
+    } else if (id === 'pull') {
+      if (!pull.held) drawTarget(ctx, pullPath[pull.index][0], pullPath[pull.index][1], 19);
+    } else if (id === 'antidote') {
+      drawNote(ctx, 50, 184, 380, 122);
+      drawFlask(ctx, 92, 250, 1, sick.color);
+      ctx.textAlign = 'left';
+      ctx.fillStyle = INK;
+      ctx.font = '22px ' + HAND;
+      ctx.fillText(sick.title, 136, 216);
+      ctx.font = '17px ' + TEXT;
+      let y = 243;
+      sick.signs.forEach(sign => { y = drawLines(ctx, sign, 136, y, 280, 21) + 2; });
+      options.forEach(option => drawChoice(ctx, option, option.text, stage.playing && inBox(p, option), option.color));
+    } else if (id === 'heart') {
+      ctx.fillStyle = 'rgba(20,10,12,.5)';
+      ctx.fillRect(field.x, field.y, field.w, field.h);
+      drawGlow(ctx, cx, cy, 80, '200,50,35', .5);
+      ctx.strokeStyle = '#5fd0a0';
+      ctx.lineWidth = 14;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 20 + .32 * 95, 0, 7);
+      ctx.stroke();
+      ctx.strokeStyle = '#fbfffb';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 20 + ring * 95, 0, 7);
+      ctx.stroke();
+      ctx.fillStyle = '#f1e9da';
+      ctx.font = '40px ' + HAND;
+      ctx.textAlign = 'center';
+      ctx.fillText('心', cx, cy + 14);
+    } else if (id === 'repair') {
+      const place = wound();
+      drawGlow(ctx, place.x, place.y, 46, '90,200,150', .7);
+      drawTarget(ctx, place.x, place.y, 22);
+      drawEnso(ctx, 408, 206, 20, 1, 'rgba(25,22,28,.2)', 7);
+      drawEnso(ctx, 408, 206, 20, clamp(repaired, 0, 1), INK, 7);
+    } else if (id === 'sew') {
+      const base = Math.floor(sewn / 4) * 4;
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      stitches.slice(base, sewn).forEach(point => ctx.lineTo(point[0], point[1]));
+      ctx.stroke();
+      for (let i = base; i < Math.min(12, base + 4); i++) circle(ctx, stitches[i][0], stitches[i][1], i < sewn ? 4 : 8, i < sewn ? INK : i === sewn ? '#5fd0a0' : 'rgba(25,22,28,.55)');
+      ctx.fillStyle = INK;
+      ctx.font = '20px ' + HAND;
+      ctx.textAlign = 'right';
+      ctx.fillText(['Muscle', 'Tissus', 'Peau'][Math.min(2, Math.floor(sewn / 4))], 382, 204);
+    } else if (id === 'wrap') {
+      ctx.fillStyle = 'rgba(25,22,28,.25)';
+      ctx.fillRect(110, 400, 260, 16);
+      ctx.fillStyle = 'rgba(31,111,84,.6)';
+      ctx.fillRect(110 + .36 * 260, 400, .32 * 260, 16);
+      ctx.fillStyle = RED;
+      ctx.fillRect(107 + tension() * 260, 394, 6, 28);
+    }
+  }
+
+  return {
+    slots, gauges, vitals, cut, pull, cutPath, pullPath, dirt, spots, clamps, options, stitches, sides, handle, beat, pocket, wound, tension, sick,
+    get step() { return now(); }, get tool() { return tool; }, get dose() { return dose; }, get sewn() { return sewn; }, get ring() { return ring; }, get wait() { return wait; }, get busy() { return busy; }, get errors() { return errors; },
+    update(dt) {
+      const p = stage.pointer, clicked = p.clicked, need = STEPS[step].tool;
+      time += dt;
+      clock += dt;
+      wait -= dt;
+      note_time -= dt;
+      flash = Math.max(0, flash - dt * 2.5);
+      if (now() === 'heart') { ring -= dt * .62; if (ring < 0) ring = 1; }
+      const inside_body = after('cut'), bleeding = inside_body && !after('clamp'), sick_now = inside_body && !after('antidote');
+      if (step > 0) vitals.sleep -= dt * .0125;
+      vitals.blood -= dt * (bleeding ? .017 : inside_body && !after('sew') ? .004 : 0);
+      vitals.life -= dt * (now() === 'heart' ? .03 : sick_now ? .013 : step > 0 ? .004 : 0);
+      if (busy) {
+        busy_time -= dt;
+        vitals[busy.id] = Math.min(1, vitals[busy.id] + dt * .12);
+        if (busy_time <= 0) busy = null;
+      }
+      if (vitals.blood <= 0) return stage.lose('Il a perdu trop de sang.');
+      if (vitals.sleep <= 0) return stage.lose('Il s’est réveillé sur la table.');
+      if (vitals.life <= 0) return stage.lose('Son chakra s’est éteint.');
+      if (clicked) {
+        const gauge = gauges.find(item => inBox(p, item)), slot = slots.find(item => inBox(p, item));
+        if (gauge) {
+          if (busy) talk('L’infirmier est déjà occupé.');
+          else if (vitals[gauge.id] > .8) talk('Il n’en a pas besoin.');
+          else { busy = gauge; busy_time = 4; playGood(); talk(gauge.order); }
+        } else if (slot) { tool = slot.kind; p.down = false; }
+      }
+      if (wait <= 0 && inBox(p, field)) {
+        if (now() === 'antidote') {
+          const option = clicked && options.find(item => inBox(p, item));
+          if (option) { if (option.id === sick.answer) { next(); ring = 1; } else hurt(.18, 'Mauvais antidote !'); }
+        } else if (tool === need) useTool(p, dt, clicked);
+        else if (clicked) { if (tool) hurt(.05, 'Pas avec cet instrument.'); else talk('Choisissez un instrument sur le plateau.'); }
+      } else if (now() === 'cut' || now() === 'pull') { cut.held = pull.held = false; }
+      last = { x: p.x, y: p.y };
+      if (!stage.playing) return;
+      if (vitals.life <= 0 || vitals.blood <= 0) return;
+      const low = gauges.find(item => vitals[item.id] < .28 && item !== busy);
+      stage.say(note_time > 0 ? note : low ? { blood: 'Il se vide de son sang ! Cliquez sur Sang.', sleep: 'Il se réveille ! Cliquez sur Sommeil.', life: 'Son chakra faiblit ! Cliquez sur Chakra.' }[low.id] : now() === 'antidote' ? 'Quelle essence neutralise ce poison ?' : STEPS[step].text);
+    },
+    draw(ctx) {
+      const id = now(), shake = vitals.sleep < .28 && stage.playing ? (1 - vitals.sleep / .28) * 7 + 2 : 0;
+      gauges.forEach(gauge => {
+        const value = clamp(gauge.id === 'sleep' && step === 0 ? dose : vitals[gauge.id], 0, 1), over = stage.playing && inBox(stage.pointer, gauge), low = step > 0 && value < .28 && Math.sin(time * 10) > 0;
+        drawNote(ctx, gauge.x, gauge.y, gauge.w, gauge.h);
+        ctx.strokeStyle = low ? RED : over ? GREEN : 'rgba(25,22,28,.25)';
+        ctx.lineWidth = low || over ? 3 : 1;
+        ctx.strokeRect(gauge.x + 2, gauge.y + 2, gauge.w - 4, gauge.h - 4);
+        ctx.fillStyle = INK;
+        ctx.font = '600 15px ' + TEXT;
+        ctx.textAlign = 'left';
+        ctx.fillText(gauge.name, gauge.x + 10, gauge.y + 19);
+        if (busy === gauge) { ctx.textAlign = 'right'; ctx.fillStyle = GREEN; ctx.fillText('soin', gauge.x + gauge.w - 10, gauge.y + 19); }
+        ctx.fillStyle = 'rgba(25,22,28,.15)';
+        ctx.fillRect(gauge.x + 10, gauge.y + 26, gauge.w - 20, 8);
+        ctx.fillStyle = gauge.color;
+        ctx.fillRect(gauge.x + 10, gauge.y + 26, (gauge.w - 20) * value, 8);
+      });
+      ctx.fillStyle = INK;
+      ctx.font = '600 16px ' + TEXT;
+      ctx.textAlign = 'left';
+      ctx.fillText((step + 1) + ' / ' + STEPS.length + '  ' + STEPS[step].name, 38, 157);
+      drawPulse(ctx, 256, 152, 188, id === 'heart' ? 'none' : vitals.life < .35 ? 'weak' : vitals.sleep < .28 || (after('cut') && !after('antidote')) ? 'wild' : 'good', time);
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(field.x, field.y, field.w, field.h);
+      ctx.clip();
+      ctx.translate(Math.sin(time * 47) * shake, Math.cos(time * 39) * shake);
+      ctx.drawImage(cached('drape', (c, random) => {
+        c.fillStyle = '#6f877c';
+        c.fillRect(0, 150, W, 300);
+        for (let i = 0; i < 26; i++) { const x = random() * W, y = 170 + random() * 250; brush(c, [[x, y], [x + 30, y + 16], [x + 50, y + 50]], 4, 'rgba(25,40,34,.22)', random, true); }
+        c.fillStyle = '#e6d3bb';
+        const hole = smooth([[96, 190], [170, 178], [310, 178], [386, 190], [396, 300], [386, 408], [310, 420], [170, 420], [94, 408], [86, 300], [96, 190]], 8);
+        shape(c, hole);
+        brush(c, hole, 7, INK, random);
+      }), 0, 0, W, H);
+      if (step >= 2 && !after('sew')) {
+        const line = cutPath.slice(0, id === 'cut' ? cut.index + 1 : cutPath.length);
+        ctx.lineCap = ctx.lineJoin = 'round';
+        ctx.strokeStyle = '#8e1f17';
+        ctx.lineWidth = 7;
+        ctx.beginPath();
+        line.forEach(point => ctx.lineTo(point[0], point[1]));
+        if (line.length > 1 && id !== 'sew') ctx.stroke();
+      }
+      drawInside(ctx);
+      if (id === 'wrap') {
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = 3;
+        for (let i = 0; i < 9; i++) { ctx.beginPath(); ctx.moveTo(226, 206 + i * 21); ctx.lineTo(254, 212 + i * 21); ctx.stroke(); }
+        ctx.beginPath();
+        ctx.moveTo(cx, 198);
+        ctx.lineTo(cx, 390);
+        ctx.stroke();
+        for (let i = 0; i < wraps; i++) { ctx.fillStyle = '#f1ecdf'; ctx.lineWidth = 2; ctx.beginPath(); [[88, 196 + i * 62], [394, 188 + i * 62], [394, 254 + i * 62], [88, 262 + i * 62]].forEach(point => ctx.lineTo(point[0], point[1])); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+      }
+      drawStep(ctx);
+      ctx.restore();
+      if (flash > 0) { ctx.fillStyle = `rgba(163,38,27,${flash * .4})`; ctx.fillRect(field.x, field.y, field.w, field.h); }
+      ctx.strokeStyle = INK;
+      ctx.lineWidth = 4;
+      ctx.strokeRect(field.x, field.y, field.w, field.h);
+      slots.forEach(slot => {
+        drawNote(ctx, slot.x, slot.y, slot.w, slot.h);
+        if (tool === slot.kind) { ctx.strokeStyle = GREEN; ctx.lineWidth = 4; ctx.strokeRect(slot.x, slot.y, slot.w, slot.h); }
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(slot.x, slot.y, slot.w, slot.h);
+        ctx.clip();
+        drawItem(ctx, slot.kind, slot.x + slot.w / 2, slot.y + slot.h / 2 + 1, slot.kind === 'cloth' || slot.kind === 'bandage' ? .62 : .56, 0);
+        ctx.restore();
+      });
+      if (stage.playing && tool && id !== 'antidote' && inBox(stage.pointer, field)) {
+        const p = stage.pointer;
+        if (tool === 'scalpel') drawTool(ctx, tool, p.x + 34, p.y - 37, 1, Math.PI + .72);
+        else if (tool === 'hand') circle(ctx, p.x, p.y, 9, '#fbfffb');
+        else if (tool === 'cloth') drawItem(ctx, tool, p.x, p.y, .9, 0);
+        else if (tool === 'bandage') drawTool(ctx, tool, p.x, p.y, .8, time);
+        else drawTool(ctx, tool, p.x + 16, p.y + 48, 1, -.32);
+      }
+    }
+  };
+}
+
+LESSONS.operation = { title: 'Grande opération', under: 'Épreuve finale', stamp: '手術', html: `
+    <p><b>Le patient :</b> un jonin, éclat de kunai empoisonné dans le ventre, artère touchée. Treize étapes, une seule table.</p>
+    <ul><li><b>Choisissez</b> l’instrument sur le plateau, puis agissez.</li><li><b>Surveillez</b> son sang, son sommeil et son chakra.</li><li><b>Donnez un ordre</b> en cliquant sur une jauge : l’infirmier s’en charge, un seul soin à la fois.</li><li>Chaque erreur l’affaiblit. S’il se réveille, il tremble.</li></ul>
+    <p class="note">Restez calme, il compte sur vous.</p>` };
+EXERCISES.operation = { title: 'La table', help: 'Prenez un instrument, puis suivez les étapes.', make: operationExercise };
+DRAWINGS.operation = (ctx, random) => {
+  drawGlow(ctx, 210, 78, 96, '90,200,150', .55);
+  brush(ctx, [[210, -8], [210, 12]], 5, INK, random);
+  ctx.fillStyle = INK;
+  shape(ctx, [[180, 24], [194, 10], [226, 10], [240, 24]]);
+  ctx.fillStyle = '#e4dcc9';
+  shape(ctx, [[116, 108], [304, 108], [310, 120], [110, 120]]);
+  brush(ctx, [[110, 120], [210, 118], [310, 120]], 6, INK, random);
+  brush(ctx, [[134, 122], [130, 146]], 6, INK, random);
+  brush(ctx, [[286, 122], [290, 146]], 6, INK, random);
+  drawNinja(ctx, 154, 104, .95, 'stand', 2, Math.PI / 2);
+  drawNinja(ctx, 68, 144, 1, 'stand', 1, 0);
+  drawNinja(ctx, 352, 144, 1, 'stand', 3, 0);
+  drawFlow(ctx, [[82, 86], [130, 62], [176, 72], [208, 94]], '#3f9a74', 12, 1, .9);
+};
 
 let unit = 14, spread = 0, side = 'left', wide = true;
 buildBook();
