@@ -1,0 +1,2087 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cursus médical</title>
+<meta name="description" content="Cursus de la section médicale de Konoha : douze cours, douze exercices et trois tests de passage.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&family=Yuji+Boku&display=swap">
+<style>
+:root{--ink:#19161c;--green:#1f6f54;--red:#a3261b;--hand:"Yuji Boku","Segoe Print",cursive;--text:"Klee One","Segoe UI",sans-serif}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden}
+body{position:fixed;left:0;top:0;width:100%}
+body{overflow:hidden;color:var(--ink);background:#15120f radial-gradient(ellipse at 50% 40%,#3a3029 0,#1d1814 60%,#0d0b09 100%);font-family:var(--text);-webkit-user-select:none;user-select:none}
+h1,h2,p,ul{margin:0;padding:0;font-weight:400}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button:focus{outline:none}
+button:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+#scene{position:absolute;left:50%;top:50%;width:0;height:0;perspective:180em}
+#book{position:absolute;left:0;top:-24.4em;width:34em;height:45em;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.5,0,.2,1)}
+.sheet,.face,.paper{position:absolute;left:0;top:0;width:100%;height:100%}
+.sheet{transform-origin:0 50%;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.45,.05,.25,1);pointer-events:none}
+.face{-webkit-backface-visibility:hidden;backface-visibility:hidden;transition:visibility 0s .36s;visibility:hidden;pointer-events:none}
+.face.shown{visibility:visible}
+.face.active{pointer-events:auto}
+.back{transform:rotateY(180deg)}
+.board{background-size:100% 100%}
+.paper{left:.6em;top:1em;width:32.4em;height:43em;background-size:100% 100%;overflow:hidden}
+.back .paper{left:1em}
+.lesson{padding:3em 3em 2em 3.2em}
+.lesson h2{font:2.5em/1.1 var(--hand)}
+.lesson .under{margin:.2em 0 .9em;color:#59525a;font-size:1.05em}
+.lesson p{font-size:1.16em;line-height:1.5;margin-bottom:.7em}
+.lesson b{font-weight:600}
+.lesson .note{font:1.5em/1.3 var(--hand);color:var(--green);transform:rotate(-1.5deg);transform-origin:0 50%;margin-top:.6em}
+.lesson ul{list-style:none;margin-bottom:.9em}
+.lesson li{position:relative;padding-left:1.5em;font-size:1.16em;line-height:1.45;margin-bottom:.35em}
+.lesson li::before{content:"";position:absolute;left:.15em;top:.6em;width:.75em;height:.3em;background:var(--ink);border-radius:60% 30% 70% 40%;transform:rotate(-22deg)}
+.drawing{display:block;width:100%;height:11.95em;margin-bottom:-.3em}
+.kanji{position:absolute;right:1.1em;top:.75em;font:3.4em/1 var(--hand);color:#19161c30}
+.photo{position:absolute;left:2em;top:3em;width:28.4em;height:36em;background:#e9e3d4;padding:1.1em 1.1em 0;transform:rotate(-1.4deg);box-shadow:0 .3em 1em #0008}
+.photo canvas{display:block;width:100%;height:30.4em}
+.photo p{font:1.55em/1 var(--hand);padding-top:.75em}
+.tape{position:absolute;top:-1em;width:6em;height:2em;background:#d8cfb6c8}
+.tape.a{left:-1.8em;transform:rotate(-38deg)}
+.tape.b{right:-1.8em;transform:rotate(36deg)}
+#cover canvas{position:absolute;left:0;top:0;width:100%;height:100%}
+#cover h1{position:absolute;left:.75em;top:6.95em;font:4em/1.05 var(--hand);transform:rotate(-1.5deg)}
+#cover .under{position:absolute;left:2em;top:24em;font:1.62em/1.35 var(--hand)}
+#open{position:absolute;left:0;top:0;width:100%;height:100%}
+.stamp{position:absolute;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;background:var(--red);color:#f1e9da;font-family:var(--hand);border-radius:.12em;box-shadow:inset 0 0 0 .07em var(--red),inset 0 0 0 .11em #f1e9daa0;opacity:.92}
+#cover .stamp{right:1em;top:11.4em;font-size:3em;line-height:1;width:1.55em;height:2.6em;transform:rotate(4deg)}
+.stage canvas{position:absolute;left:0;top:0;width:100%;height:100%;touch-action:none}
+.stage .title{position:absolute;left:1.5em;top:1.35em;font:1.6em/1.2 var(--hand);pointer-events:none}
+.stage .status{position:absolute;left:50%;width:19em;margin-left:-9.5em;bottom:1.3em;text-align:center;font:1.5em/1.25 var(--hand);padding:.45em .9em;background:#e9e1cfe8;box-shadow:0 .1em .4em #0005;transform:rotate(-.6deg);pointer-events:none}
+.stage .status:empty{display:none}
+.stage .title{background:#e9e1cfd0;padding:0 .5em;margin-left:-.5em}
+.stage .count{position:absolute;right:1.5em;top:1.6em;font:1.2em/1.2 var(--text);color:#5a5257;pointer-events:none}
+.stage .start{position:absolute;left:50%;top:73%;width:10em;height:3em;margin:-1.5em 0 0 -5em;font:1.6em/1 var(--hand);color:#f1e9da}
+.stage .start span{pointer-events:none}
+.stage .start{z-index:2}
+.stage .start:hover{color:#8fc6f5}
+.stage .start[disabled]{opacity:.45;cursor:default;color:#f1e9da}
+.stage .stamp{right:.6em;bottom:2.3em;font-size:3.1em;line-height:1;width:1.5em;height:2.5em;transform:rotate(-6deg);pointer-events:none}
+.stage .stamp.new{animation:stamp .35s cubic-bezier(.3,0,.6,1)}
+@keyframes stamp{0%{transform:rotate(8deg) scale(2.6);opacity:0}70%{transform:rotate(-7deg) scale(.94);opacity:1}100%{transform:rotate(-6deg) scale(1)}}
+.still #book,.still .sheet,.still .face{transition:none}
+[hidden]{display:none!important}
+.slots{display:flex;justify-content:space-between;margin:1.4em .4em 1.2em}
+.slot{position:relative;width:5.4em;height:8em;border:.12em dashed #19161c55;border-radius:.3em}
+.slot .stamp{left:.12em;top:.1em;font-size:2.8em;line-height:1;width:1.65em;height:2.6em;transform:rotate(-3deg)}
+.slot small{position:absolute;left:-1em;right:-1em;top:7.1em;text-align:center;font-size:1.15em}
+.diploma{position:absolute;left:0;top:0;width:100%;height:100%;padding:4.4em 3em 0;text-align:center;background-size:100% 100%}
+.diploma h2{font:3em/1.1 var(--hand)}
+.diploma .big{font:8em/1 var(--hand);margin:.18em 0 .1em}
+.diploma p{font-size:1.2em;line-height:1.55;margin:0 auto .5em;max-width:21em}
+.diploma .note{font:1.55em/1.3 var(--hand);color:var(--green);margin-top:.9em}
+.diploma .stamp{right:1em;bottom:1.8em;font-size:3.1em;line-height:1;width:1.5em;height:2.5em;transform:rotate(-6deg)}
+.again{position:absolute;left:3em;bottom:3.6em;font:1.4em/1 var(--hand);border-bottom:.1em solid var(--ink);padding-bottom:.2em}
+#menu{position:absolute;left:-18em;top:21.4em;width:36em;display:flex;justify-content:center;transition:opacity .4s}
+#menu button{width:7em;height:2em;margin:0 .25em;font:1.3em/2 var(--hand);background:#e4dccb;clip-path:polygon(0 10%,5% 3%,38% 7%,70% 0,98% 5%,100% 45%,98% 94%,64% 97%,33% 92%,4% 100%,1% 60%)}
+#menu button:hover{background:#f6efe0}
+#menu button[disabled]{opacity:.35;cursor:default}
+.closed #menu{opacity:0;pointer-events:none}
+@media (prefers-reduced-motion:reduce){#book,.sheet,.face{transition:none}.stage .stamp.new{animation:none}}
+.diploma{background-color:#ddd4c1}
+.diploma h2{font-size:2.7em!important}
+.stage .start{background:center/100% 100% no-repeat}
+.paper h2{white-space:nowrap}
+.lesson li{font-size:1.09em;line-height:1.34;margin-bottom:.22em}
+.lesson p{font-size:1.09em;line-height:1.38;margin-bottom:.45em}
+.lesson ul{margin-bottom:.6em}
+.lesson .note{font-size:1.45em;margin-top:.35em}
+.lesson .rank{font:1.5em/1.2 var(--hand);color:var(--green);margin:.35em 0 .1em}
+.lesson .summary{margin-bottom:.3em;columns:2;column-gap:1em}
+.lesson .summary li{break-inside:avoid;font-size:1em;cursor:pointer;margin-bottom:.12em}
+.lesson .summary li:hover{color:var(--green);text-decoration:underline}
+.lesson .need{margin-top:2.6em}
+</style>
+</head>
+<body>
+<main id="scene" class="closed still">
+  <div id="book"></div>
+  <nav id="menu">
+    <button id="previous" type="button">Précédent</button>
+    <button id="home" type="button">Sommaire</button>
+    <button id="next" type="button">Suivant</button>
+  </nav>
+</main>
+
+<script>
+const SETTINGS = {
+  size: 0.75,
+  sound: true,
+  faults: 3,
+  body_time: 9,
+  cut_speed: 330
+};
+
+const W = 480, H = 637;
+const INK = '#19161c', GREEN = '#1f6f54', RED = '#a3261b', HAND = '"Yuji Boku","Segoe Print",cursive';
+const get = id => document.getElementById(id);
+const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
+const mix = (a, b, t) => a + (b - a) * t;
+
+function makeRandom(seed) {
+  return () => {
+    seed = (seed + 0x6D2B79F5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function newCanvas(width, height, scale) {
+  const canvas = document.createElement('canvas');
+  canvas.width = width * scale;
+  canvas.height = height * scale;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(scale, scale);
+  return { canvas, ctx };
+}
+
+function smooth(points, count) {
+  const out = [];
+  for (let i = 0; i < points.length - 1; i++) {
+    const a = points[Math.max(0, i - 1)], b = points[i], c = points[i + 1], d = points[Math.min(points.length - 1, i + 2)];
+    for (let n = 0; n < count; n++) {
+      const t = n / count, t2 = t * t, t3 = t2 * t;
+      const axis = k => .5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t2 + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t3);
+      out.push([axis(0), axis(1)]);
+    }
+  }
+  out.push(points[points.length - 1]);
+  return out;
+}
+
+function brush(ctx, points, width, color, random, dry) {
+  const path = smooth(points, 10), last = path.length - 1;
+  const normals = path.map((p, i) => {
+    const a = path[Math.max(0, i - 1)], b = path[Math.min(last, i + 1)], length = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    return [-(b[1] - a[1]) / length, (b[0] - a[0]) / length];
+  });
+  const size = i => { const t = i / last; return width * (.35 + .65 * Math.sin(Math.PI * Math.min(1, .16 + t * .8))); };
+  ctx.save();
+  ctx.strokeStyle = ctx.fillStyle = color;
+  ctx.lineCap = ctx.lineJoin = 'round';
+  if (!dry) {
+    ctx.globalAlpha *= .88;
+    ctx.beginPath();
+    path.forEach((p, i) => { const w = size(i) * .46 * (.9 + random() * .2); ctx.lineTo(p[0] + normals[i][0] * w, p[1] + normals[i][1] * w); });
+    for (let i = last; i >= 0; i--) { const w = size(i) * .46 * (.9 + random() * .2); ctx.lineTo(path[i][0] - normals[i][0] * w, path[i][1] - normals[i][1] * w); }
+    ctx.fill();
+  }
+  const hairs = Math.ceil(width * (dry ? 1.3 : .7)), alpha = ctx.globalAlpha;
+  for (let h = 0; h < hairs; h++) {
+    const side = (random() - .5) * 1.06, from = Math.floor(random() * last * (dry ? .3 : .08)), to = last - Math.floor(random() * last * (dry ? .45 : .1));
+    ctx.globalAlpha = alpha * (.25 + random() * .6);
+    ctx.lineWidth = .5 + random() * (dry ? 1.3 : 1);
+    ctx.beginPath();
+    for (let i = from; i <= to; i++) ctx.lineTo(path[i][0] + normals[i][0] * side * size(i), path[i][1] + normals[i][1] * side * size(i));
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function wash(ctx, x, y, radius, alpha, random, color) {
+  const rgb = color || '25,22,30';
+  for (let i = 0; i < 12; i++) {
+    const angle = random() * 6.28, away = random() * radius * .75, r = radius * (.3 + random() * .5);
+    const px = x + Math.cos(angle) * away, py = y + Math.sin(angle) * away * .7;
+    const gradient = ctx.createRadialGradient(px, py, 0, px, py, r);
+    gradient.addColorStop(0, `rgba(${rgb},${alpha * .3})`);
+    gradient.addColorStop(.65, `rgba(${rgb},${alpha * .2})`);
+    gradient.addColorStop(1, `rgba(${rgb},0)`);
+    ctx.fillStyle = gradient;
+    ctx.fillRect(px - r, py - r, r * 2, r * 2);
+  }
+}
+
+function drops(ctx, x, y, spread, count, random, color) {
+  ctx.fillStyle = color || INK;
+  for (let i = 0; i < count; i++) {
+    const angle = random() * 6.28, away = Math.pow(random(), .6) * spread;
+    ctx.globalAlpha = .35 + random() * .5;
+    ctx.beginPath();
+    ctx.arc(x + Math.cos(angle) * away, y + Math.sin(angle) * away, .4 + Math.pow(random(), 4) * 4, 0, 7);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+
+function tornShape(ctx, width, height, edge, random) {
+  ctx.beginPath();
+  const step = 7;
+  for (let x = edge; x < width - edge; x += step) ctx.lineTo(x, random() * edge);
+  for (let y = edge; y < height - edge; y += step) ctx.lineTo(width - random() * edge, y);
+  for (let x = width - edge; x > edge; x -= step) ctx.lineTo(x, height - random() * edge);
+  for (let y = height - edge; y > edge; y -= step) ctx.lineTo(random() * edge, y);
+  ctx.closePath();
+}
+
+function drawPaper(ctx, width, height, seed, board) {
+  const random = makeRandom(seed);
+  ctx.save();
+  tornShape(ctx, width, height, board ? 2 : 4, random);
+  ctx.clip();
+  ctx.fillStyle = board ? '#6f6656' : '#ddd4c1';
+  ctx.fillRect(0, 0, width, height);
+  for (let i = 0; i < 9; i++) wash(ctx, random() * width, random() * height, 90 + random() * 110, board ? .3 : .06, random, board ? '30,24,20' : '105,82,50');
+  for (let i = 0; i < 5; i++) wash(ctx, random() * width, random() * height, 80 + random() * 80, .3, random, board ? '150,138,115' : '250,245,232');
+  for (let i = 0; i < 1500; i++) {
+    const x = random() * width, y = random() * height, long = 3 + random() * 16;
+    ctx.strokeStyle = random() > .5 ? 'rgba(70,55,38,.07)' : 'rgba(255,252,240,.14)';
+    ctx.lineWidth = .4 + random() * .6;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x + long, y + (random() - .5) * 3);
+    ctx.stroke();
+  }
+  if (!board) {
+    for (const y of [height * .335, height * .667]) {
+      ctx.fillStyle = 'rgba(80,62,42,.13)';
+      ctx.fillRect(0, y, width, 1);
+      ctx.fillStyle = 'rgba(255,252,240,.4)';
+      ctx.fillRect(0, y + 1, width, 1);
+    }
+    for (let i = 0; i < 2; i++) {
+      const x = random() * width, y = random() > .5 ? height * (.9 + random() * .1) : height * random() * .1, r = 32 + random() * 40, shape = [];
+      for (let n = 0; n < 26; n++) shape.push(r * (.86 + random() * .2));
+      ctx.beginPath();
+      for (let n = 0; n < 26; n++) ctx.lineTo(x + Math.cos(n / 26 * 6.283) * shape[n], y + Math.sin(n / 26 * 6.283) * shape[n]);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(105,80,50,.09)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(95,70,42,.2)';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+    }
+    drops(ctx, random() * width, height * (.3 + random() * .6), 90, 9, random);
+  }
+  const shade = ctx.createRadialGradient(width / 2, height / 2, height * .3, width / 2, height / 2, height * .72);
+  shade.addColorStop(0, 'rgba(40,28,16,0)');
+  shade.addColorStop(1, board ? 'rgba(15,10,8,.6)' : 'rgba(60,42,25,.32)');
+  ctx.fillStyle = shade;
+  ctx.fillRect(0, 0, width, height);
+  ctx.restore();
+}
+
+function paperImage(seed, board) {
+  const { canvas, ctx } = newCanvas(W, H, 1.5);
+  drawPaper(ctx, W, H, seed, board);
+  return `url(${canvas.toDataURL()})`;
+}
+
+function limb(ctx, points, width) {
+  ctx.lineWidth = width;
+  ctx.beginPath();
+  points.forEach(p => ctx.lineTo(p[0], p[1]));
+  ctx.stroke();
+}
+
+function shape(ctx, points) {
+  ctx.beginPath();
+  points.forEach(p => ctx.lineTo(p[0], p[1]));
+  ctx.closePath();
+  ctx.fill();
+}
+
+function drawNinja(ctx, x, y, size, pose, time, angle) {
+  const wind = Math.sin(time * 4) * 3;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angle || 0);
+  ctx.scale(size, size);
+  ctx.strokeStyle = ctx.fillStyle = INK;
+  ctx.lineCap = ctx.lineJoin = 'round';
+  if (pose === 'sit') {
+    shape(ctx, [[-36, 0], [-38, -8], [-16, -22], [16, -22], [38, -8], [36, 0]]);
+    limb(ctx, [[-10, -14], [-32, -5], [6, -3]], 11);
+    limb(ctx, [[10, -14], [32, -5], [-6, -3]], 11);
+    ctx.translate(0, 26);
+  } else if (pose === 'walk') {
+    const step = Math.sin(time * 7);
+    limb(ctx, [[-4, -43], [-3 + step * 11, -23], [step * 16 - 3, -2]], 9);
+    limb(ctx, [[4, -43], [5 - step * 9, -23], [-step * 16, -2]], 9);
+    limb(ctx, [[step * 16 - 3, -2], [step * 16 + 5, -1]], 6);
+    limb(ctx, [[-step * 16, -2], [-step * 16 + 8, -1]], 6);
+  } else {
+    limb(ctx, [[-5, -43], [-11, -22], [-10, -2]], 9);
+    limb(ctx, [[5, -43], [11, -22], [10, -2]], 9);
+    limb(ctx, [[-10, -2], [-16, -1]], 6);
+    limb(ctx, [[10, -2], [16, -1]], 6);
+  }
+  shape(ctx, [[-10, -40], [-8, -56], [-15, -78], [-6, -83], [6, -83], [15, -78], [8, -56], [10, -40], [0, -36]]);
+  if (pose === 'walk') {
+    const step = Math.sin(time * 7);
+    limb(ctx, [[-11, -76], [-16 - step * 5, -60], [-13 - step * 12, -46]], 6.5);
+    limb(ctx, [[11, -76], [14 + step * 5, -60], [16 + step * 12, -48]], 6.5);
+  } else {
+    limb(ctx, [[-12, -76], [-20, -60], [-2, -61]], 6.5);
+    limb(ctx, [[12, -76], [20, -60], [2, -61]], 6.5);
+    limb(ctx, [[0, -60], [0, -69]], 3.5);
+  }
+  ctx.strokeStyle = RED;
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.moveTo(-8, -82);
+  ctx.lineTo(8, -82);
+  ctx.stroke();
+  ctx.lineWidth = 3.5;
+  ctx.beginPath();
+  ctx.moveTo(-7, -82);
+  ctx.quadraticCurveTo(-22, -84 + wind, -36, -76 - wind);
+  ctx.moveTo(-7, -81);
+  ctx.quadraticCurveTo(-20, -76 - wind, -30, -66 + wind);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.ellipse(0, -94, 9.5, 11, 0, 0, 7);
+  ctx.fill();
+  shape(ctx, [[-11, -92], [-18, -97], [-12, -100], [-17, -108], [-8, -106], [-7, -115], [0, -108], [7, -115], [8, -106], [17, -108], [12, -100], [18, -97], [11, -92]]);
+  ctx.restore();
+}
+
+function drawEnso(ctx, x, y, radius, part, color, width) {
+  if (part <= 0) return;
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = color;
+  for (let i = 0; i < 7; i++) {
+    ctx.globalAlpha = .3 + (i % 3) * .2;
+    ctx.lineWidth = width * (.55 - i * .06);
+    ctx.beginPath();
+    ctx.arc(x, y, radius + (i - 3) * width * .13, -1.9 + i * .025, -1.9 + 6.15 * part - i * .02 * part);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawFlow(ctx, points, color, width, time, alpha) {
+  const path = smooth(points, 12);
+  ctx.save();
+  ctx.strokeStyle = color;
+  ctx.lineCap = ctx.lineJoin = 'round';
+  for (let line = 0; line < 5; line++) {
+    ctx.globalAlpha = alpha * (.3 + (line % 3) * .22);
+    ctx.lineWidth = width * (.18 + (line % 2) * .14);
+    ctx.beginPath();
+    path.forEach((p, i) => {
+      const grow = Math.sin(Math.PI * Math.min(1, .1 + i / path.length * .85));
+      ctx.lineTo(p[0] + Math.sin(i * .35 - time * 5 + line * 1.4) * width * .4 * grow, p[1] + Math.cos(i * .3 - time * 4 + line) * width * .4 * grow);
+    });
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+let audio = null;
+function openAudio() {
+  if (!SETTINGS.sound) return null;
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    audio.resume();
+  } catch (error) { return null; }
+  return audio;
+}
+
+function playNoise(duration, from, to, volume) {
+  const a = openAudio();
+  if (!a) return;
+  const buffer = a.createBuffer(1, Math.ceil(a.sampleRate * duration), a.sampleRate), data = buffer.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * i / data.length);
+  const source = a.createBufferSource(), filter = a.createBiquadFilter(), gain = a.createGain();
+  source.buffer = buffer;
+  filter.type = 'bandpass';
+  filter.frequency.setValueAtTime(from, a.currentTime);
+  filter.frequency.linearRampToValueAtTime(to, a.currentTime + duration);
+  gain.gain.value = volume;
+  source.connect(filter);
+  filter.connect(gain);
+  gain.connect(a.destination);
+  source.start();
+}
+
+function playTone(frequency, duration, volume) {
+  const a = openAudio();
+  if (!a) return;
+  const source = a.createOscillator(), gain = a.createGain();
+  source.type = 'triangle';
+  source.frequency.value = frequency;
+  gain.gain.setValueAtTime(volume, a.currentTime);
+  gain.gain.exponentialRampToValueAtTime(.0001, a.currentTime + duration);
+  source.connect(gain);
+  gain.connect(a.destination);
+  source.start();
+  source.stop(a.currentTime + duration);
+}
+
+const playPage = () => playNoise(.5, 1300, 3200, .12);
+const playGood = () => playTone(587, .5, .06);
+const playBad = () => { playTone(140, .4, .1); playNoise(.25, 700, 200, .15); };
+const playStamp = () => { playTone(90, .25, .2); playNoise(.12, 500, 200, .3); };
+
+const images = {};
+function cached(name, build) {
+  if (!images[name]) {
+    const image = newCanvas(W, H, 2);
+    build(image.ctx, makeRandom(name.length * 97 + 5));
+    images[name] = image.canvas;
+  }
+  return images[name];
+}
+
+const TEXT = '"Klee One","Segoe UI",sans-serif';
+
+const STAGES = [
+  { name: 'Stagiaire', next: 'Infirmier', kanji: '見習', seal: '看護', lessons: ['body', 'clean', 'signs', 'wound'], quote: 'Voir, comprendre, puis agir.', text: 'Le porteur de ce carnet connaît le corps, garde ses outils propres, lit un diagnostic et sait stabiliser un blessé.' },
+  { name: 'Infirmier', next: 'Médecin', kanji: '看護', seal: '医師', lessons: ['scalpel', 'orb', 'pain', 'triage'], quote: 'La précision coupe, pas la force.', text: 'Le porteur de ce carnet tient un scalpel, lit le corps de l’intérieur, calme la douleur et trie les blessés.' },
+  { name: 'Médecin', next: 'Médecin accompli', kanji: '医師', seal: '免許', lessons: ['blade', 'poison', 'give', 'team'], quote: 'Personne ne sauve seul.', text: 'Le porteur de ce carnet opère, neutralise les poisons, partage son chakra et dirige une salle.' }
+];
+
+const LESSONS = {
+  body: { number: '1.1', title: 'Anatomie chakrique', stamp: '経絡', html: `
+    <p>Les <b>361 tenketsu</b> sont les points d’entrée et de sortie du chakra. En bloquer ou en stimuler un change aussitôt le flux du patient. Ils suivent cinq circuits :</p>
+    <ul><li><b>Feu :</b> cœur, poumons.</li><li><b>Eau :</b> reins, vessie.</li><li><b>Bois :</b> foie, vésicule.</li><li><b>Métal :</b> gros intestin, poumons.</li><li><b>Terre :</b> rate, estomac.</li></ul>
+    <p class="note">Soigner, c’est d’abord savoir où.</p>` },
+  clean: { number: '1.2', title: 'Hygiène', stamp: '清潔', html: `
+    <p>Tout instrument qui touche un patient doit être <b>stérilisé avant utilisation</b>. En urgence, les mains et les outils se purifient par enduction de chakra.</p>
+    <ul><li>Nettoyer chaque outil en entier.</li><li><b>Purifier ses mains</b> avant de passer au suivant.</li><li>Ne jamais toucher un outil propre avec des mains sales.</li></ul>
+    <p>Une contamination croisée tue plus souvent que la blessure elle-même.</p>
+    <p class="note">Mains propres, outil propre.</p>` },
+  signs: { number: '1.3', title: 'Lire un diagnostic', stamp: '診断', html: `
+    <p>Trois types de cas à distinguer, en <b>moins de deux minutes</b> :</p>
+    <ul><li><b>Blessure physique :</b> douleur localisée, saignement, fracture visible.</li><li><b>Empoisonnement :</b> chakra instable, teint anormal, cœur irrégulier.</li><li><b>Épuisement chakrique :</b> circuits vides, patient inconscient ou désorienté, sans blessure apparente.</li></ul>
+    <p>On observe, on distingue, on réfléchit, on agit.</p>
+    <p class="note">Le corps répond toujours.</p>` },
+  wound: { number: '1.4', title: 'Premiers secours', stamp: '止血', html: `
+    <p>La priorité : <b>stabiliser avant de soigner</b>.</p>
+    <ul><li>Arrêter l’hémorragie : compression directe ou ligature chakrique.</li><li>Garder les voies respiratoires dégagées.</li><li>Immobiliser une fracture avant tout déplacement.</li><li>Poser le bandage proprement, <b>sans trop serrer</b>.</li></ul>
+    <p>Mal stabilisé, un patient peut mourir pendant le transport.</p>
+    <p class="note">Presser, tenir, bander.</p>` },
+  scalpel: { number: '2.1', title: 'Le scalpel', stamp: '執刀', html: `
+    <p>Il se tient entre le pouce et l’index, appuyé sur le majeur, <b>jamais dans le poing</b>. La pression est constante et légère.</p>
+    <ul><li><b>Les ciseaux</b> sectionnent les tissus morts ou dégagent une zone.</li><li><b>Les pinces</b> maintiennent, sans écraser.</li></ul>
+    <p>Chaque geste est précis et calculé. Un mouvement <b>brusque</b> peut trancher ce qu’on voulait sauver.</p>
+    <p class="note">Lentement, et d’un seul trait.</p>` },
+  orb: { number: '2.2', title: 'Kaiseki Kenshin', stamp: '解析', html: `
+    <p>La première technique du médecin. On <b>joint les mains</b> pour créer une petite orbe blanche de chakra médical, puis on l’insuffle dans le corps du patient.</p>
+    <ul><li>Former l’orbe, sans la surcharger.</li><li>La guider lentement dans le corps.</li><li>Écouter : plus la blessure est proche, plus l’orbe <b>réagit</b>.</li></ul>
+    <p>Elle montre les blessures de l’intérieur, sans ouvrir.</p>
+    <p class="note">Concentration, précision, utilité.</p>` },
+  pain: { number: '2.3', title: 'Gérer la douleur', stamp: '鎮痛', html: `
+    <p>Trois outils, choisis selon le patient et l’urgence :</p>
+    <ul><li><b>Les plantes :</b> sédatif naturel, la lavande noire.</li><li><b>Les points de pression :</b> ils coupent un temps la transmission nerveuse d’une zone.</li><li><b>Les médicaments :</b> cachet ou injection.</li></ul>
+    <p>Conscient et coopératif, le patient supporte mieux le soin. En choc douloureux, il peut <b>aggraver sa blessure</b>.</p>
+    <p class="note">Couper le signal avant qu’il n’arrive.</p>` },
+  triage: { number: '2.4', title: 'Le triage', stamp: '選別', html: `
+    <p>Face à plusieurs blessés, on <b>trie avant de soigner</b> :</p>
+    <ul><li><b>Critique stable :</b> soigner en premier.</li><li><b>Critique instable :</b> stabiliser immédiatement.</li><li><b>Blessé léger :</b> non prioritaire, il attend.</li><li><b>Non récupérable :</b> ne pas mobiliser de ressources.</li></ul>
+    <p>Une mauvaise priorité coûte une vie. Un médecin délègue et coordonne.</p>
+    <p class="note">Décider vite, décider juste.</p>` },
+  blade: { number: '3.1', title: 'Chirurgie d’urgence', stamp: '摘出', html: `
+    <p>Retirer une lame sans contrôler le saignement derrière provoque une hémorragie interne. <b>On sécurise d’abord, on extrait ensuite.</b></p>
+    <ul><li>L’os se réaligne sous chakra anesthésiant, guidé par le Kaiseki Kenshin.</li><li>La suture interne suit un ordre : <b>le muscle, les tissus, puis la peau</b>.</li></ul>
+    <p>Chaque étape est vérifiée avant la suivante.</p>
+    <p class="note">Jamais à la va-vite.</p>` },
+  poison: { number: '3.2', title: 'Poisons et antidotes', stamp: '解毒', html: `
+    <p>Un poison se reconnaît à la couleur du chakra, à la dégradation des circuits et aux symptômes. L’antidote neutralise le composé par son <b>opposé</b> :</p>
+    <ul><li>Il brûle : essence <b>froide</b>. Il glace : <b>chaude</b>.</li><li>Il dessèche : <b>humide</b>. Il noie : <b>sèche</b>.</li><li>Il engourdit : <b>vive</b>. Il agite : <b>lavande noire</b>.</li></ul>
+    <p>Poison inconnu ? Stabiliser, ralentir, identifier, puis recourir au Dokunoki.</p>
+    <p class="note">Chaque mal a son contraire.</p>` },
+  give: { number: '3.3', title: 'Transfert de chakra', stamp: '譲渡', html: `
+    <p>Pour se rétablir, le corps puise aussi dans son chakra. Le médecin peut <b>donner le sien</b> pour :</p>
+    <ul><li>soutenir un ninja épuisé ou inconscient ;</li><li>restaurer ses réserves ;</li><li>le stabiliser en cas d’urgence vitale.</li></ul>
+    <p>Le flux doit être stable et <b>suivre le rythme du patient</b>. Trop faible, il ne sert à rien. Trop fort, le corps le refuse.</p>
+    <p class="note">Donner sans imposer.</p>` },
+  team: { number: '3.4', title: 'Travail en équipe', stamp: '連携', html: `
+    <p>En salle, le médecin responsable décide, les infirmiers exécutent. <b>Personne n’improvise.</b> Un patient se transmet à l’oral, dans cet ordre :</p>
+    <ul><li>son <b>état</b> ;</li><li>ses <b>blessures</b> ;</li><li>les <b>soins</b> déjà effectués ;</li><li>la <b>priorité</b> suivante.</li></ul>
+    <p>À deux sur un même patient, on se coordonne sans se gêner.</p>
+    <p class="note">Une salle qui parle mal perd ses patients.</p>` }
+};
+
+const CIRCUITS = {
+  feu: { name: 'du Feu', color: '#b0452a' },
+  eau: { name: 'de l’Eau', color: '#2c5f96' },
+  bois: { name: 'du Bois', color: '#4c7a3a' },
+  metal: { name: 'du Métal', color: '#7d7f8a' },
+  terre: { name: 'de la Terre', color: '#a07a35' }
+};
+const ORGANS = [
+  { name: 'vésicule', circuits: ['bois'], spots: [[222, 350, 12, 12]] },
+  { name: 'rate', circuits: ['terre'], spots: [[318, 340, 13, 17]] },
+  { name: 'cœur', circuits: ['feu'], spots: [[250, 246, 23, 26]] },
+  { name: 'vessie', circuits: ['eau'], spots: [[240, 486, 21, 17]] },
+  { name: 'reins', circuits: ['eau'], spots: [[178, 392, 14, 23], [302, 392, 14, 23]] },
+  { name: 'estomac', circuits: ['terre'], spots: [[277, 322, 29, 20]] },
+  { name: 'foie', circuits: ['bois'], spots: [[198, 318, 42, 20]] },
+  { name: 'gros intestin', circuits: ['metal'], spots: [[240, 418, 42, 32]] },
+  { name: 'poumons', circuits: ['feu', 'metal'], spots: [[184, 232, 34, 54], [306, 232, 34, 54]] }
+];
+
+function shuffle(list) {
+  const out = list.slice();
+  for (let i = out.length - 1; i > 0; i--) { const n = Math.floor(Math.random() * (i + 1)); [out[i], out[n]] = [out[n], out[i]]; }
+  return out;
+}
+
+function makeFaults(stage, exam) {
+  const faults = {
+    count: 0, limit: exam ? 1 : SETTINGS.faults, flash: 0,
+    miss(reason) {
+      faults.count++;
+      faults.flash = 1;
+      if (faults.count >= faults.limit) { stage.lose(reason); return true; }
+      playBad();
+      stage.say(reason);
+      return false;
+    }
+  };
+  return faults;
+}
+
+function drawScore(ctx, text, faults) {
+  ctx.fillStyle = INK;
+  ctx.textAlign = 'right';
+  ctx.font = '600 18px ' + TEXT;
+  if (text) ctx.fillText(text, W - 32, 96);
+  if (!faults || faults.limit < 2) return;
+  ctx.lineCap = 'round';
+  ctx.lineWidth = 4;
+  for (let i = 0; i < faults.limit; i++) {
+    const x = W - 46 - i * 24;
+    ctx.strokeStyle = i < faults.count ? RED : 'rgba(25,22,28,.22)';
+    ctx.beginPath();
+    ctx.moveTo(x - 6, 112);
+    ctx.lineTo(x + 6, 124);
+    ctx.moveTo(x + 6, 112);
+    ctx.lineTo(x - 6, 124);
+    ctx.stroke();
+  }
+}
+
+function drawTimer(ctx, part) {
+  ctx.fillStyle = 'rgba(25,22,28,.15)';
+  ctx.fillRect(40, 134, W - 80, 6);
+  ctx.fillStyle = part < .3 ? RED : GREEN;
+  ctx.fillRect(40, 134, (W - 80) * clamp(part, 0, 1), 6);
+}
+
+function circle(ctx, x, y, radius, color) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.arc(x, y, Math.max(0, radius), 0, 7);
+  ctx.fill();
+}
+
+function drawGlow(ctx, x, y, radius, rgb, alpha) {
+  const light = ctx.createRadialGradient(x, y, 0, x, y, radius);
+  light.addColorStop(0, `rgba(${rgb},${alpha})`);
+  light.addColorStop(1, `rgba(${rgb},0)`);
+  ctx.fillStyle = light;
+  ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+}
+
+function drawLines(ctx, text, x, y, width, line) {
+  const words = text.split(' ');
+  let row = '';
+  for (const word of words) {
+    if (row && ctx.measureText(row + ' ' + word).width > width) { ctx.fillText(row, x, y); y += line; row = word; }
+    else row = row ? row + ' ' + word : word;
+  }
+  ctx.fillText(row, x, y);
+  return y + line;
+}
+
+function inBox(pointer, box) {
+  return pointer.x >= box.x && pointer.x <= box.x + box.w && pointer.y >= box.y && pointer.y <= box.y + box.h;
+}
+
+function drawChoice(ctx, box, text, over, color) {
+  ctx.fillStyle = over ? GREEN : INK;
+  shape(ctx, [[box.x + 4, box.y + 3], [box.x + box.w * .5, box.y], [box.x + box.w - 3, box.y + 4], [box.x + box.w, box.y + box.h - 5], [box.x + box.w * .6, box.y + box.h], [box.x, box.y + box.h - 3]]);
+  let x = box.x + box.w / 2;
+  if (color) {
+    circle(ctx, box.x + 24, box.y + box.h / 2, 11, '#f1e9da');
+    circle(ctx, box.x + 24, box.y + box.h / 2, 8.5, color);
+    x += 14;
+  }
+  ctx.fillStyle = '#f1e9da';
+  ctx.textAlign = 'center';
+  let size = 19;
+  do ctx.font = '600 ' + size + 'px ' + TEXT; while (ctx.measureText(text).width > box.w - (color ? 56 : 20) && --size > 11);
+  ctx.fillText(text, x, box.y + box.h / 2 + size * .35);
+}
+
+function drawNote(ctx, x, y, w, h) {
+  ctx.save();
+  ctx.shadowColor = 'rgba(0,0,0,.35)';
+  ctx.shadowBlur = 8;
+  ctx.shadowOffsetY = 3;
+  ctx.fillStyle = '#eee7d8';
+  shape(ctx, [[x + 2, y], [x + w - 3, y + 3], [x + w, y + h - 2], [x + 3, y + h]]);
+  ctx.restore();
+}
+
+function drawPulse(ctx, x, y, width, kind, time) {
+  ctx.strokeStyle = kind === 'none' ? '#6a6167' : RED;
+  ctx.lineWidth = 2.5;
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  for (let i = 0; i <= width; i += 2) {
+    const place = i + time * 60, beat = kind === 'wild' ? 46 + 22 * Math.sin(Math.floor(place / 60) * 2.3) : 60, t = (place % beat) / beat;
+    let jump = 0;
+    if (t > .4 && t < .46) jump = -.35;
+    else if (t >= .46 && t < .54) jump = 1;
+    else if (t >= .54 && t < .6) jump = -.6;
+    const force = kind === 'none' ? 0 : kind === 'weak' ? 5 : kind === 'wild' ? 12 + 9 * Math.sin(Math.floor(place / beat) * 4.1) : 19;
+    ctx.lineTo(x + i, y - jump * force);
+  }
+  ctx.stroke();
+}
+
+function drawTorso(ctx, random) {
+  wash(ctx, 240, 310, 190, .3, random);
+  ctx.fillStyle = '#e8dfcc';
+  const left = [[205, 104], [206, 142], [170, 162], [112, 178], [96, 230], [126, 262], [146, 330], [148, 385], [130, 455], [128, 526]];
+  const right = left.map(p => [480 - p[0], p[1]]);
+  const outline = smooth(left, 8).concat(smooth(right, 8).reverse());
+  shape(ctx, outline);
+  brush(ctx, left, 6, INK, random);
+  brush(ctx, right, 6, INK, random);
+  brush(ctx, [[196, 178], [218, 186], [236, 182]], 3, INK, random);
+  brush(ctx, [[284, 178], [262, 186], [244, 182]], 3, INK, random);
+}
+
+function drawOrgans(ctx, colored, over) {
+  ORGANS.slice().reverse().forEach(organ => organ.spots.forEach(spot => {
+    ctx.save();
+    ctx.beginPath();
+    ctx.ellipse(spot[0], spot[1], spot[2], spot[3], 0, 0, 7);
+    ctx.fillStyle = colored ? CIRCUITS[organ.circuits[0]].color : '#cbbfa8';
+    ctx.globalAlpha = colored ? .75 : 1;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.lineWidth = over === organ ? 4 : 2;
+    ctx.strokeStyle = over === organ ? GREEN : INK;
+    ctx.stroke();
+    if (organ.name === 'gros intestin') {
+      ctx.beginPath();
+      ctx.ellipse(spot[0], spot[1], spot[2] - 15, spot[3] - 13, 0, 0, 7);
+      ctx.fillStyle = '#e8dfcc';
+      ctx.fill();
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
+    ctx.restore();
+  }));
+}
+
+function findOrgan(pointer) {
+  return ORGANS.find(organ => organ.spots.some(spot => Math.pow((pointer.x - spot[0]) / (spot[2] + 3), 2) + Math.pow((pointer.y - spot[1]) / (spot[3] + 3), 2) <= 1));
+}
+
+function drawTool(ctx, kind, x, y, size, angle) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+  ctx.scale(size, size);
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 2;
+  ctx.lineJoin = ctx.lineCap = 'round';
+  const steel = '#aeb0b2';
+  const part = (points, color) => {
+    ctx.fillStyle = color;
+    shape(ctx, points);
+    ctx.stroke();
+  };
+  if (kind === 'scalpel') {
+    part([[-5, 50], [-5, -8], [5, -8], [5, 50]], '#4b464c');
+    part([[-5, -8], [-4, -44], [5, -52], [5, -8]], steel);
+  } else if (kind === 'scissors') {
+    part([[-2, 6], [-13, -46], [4, 0]], steel);
+    part([[2, 6], [13, -46], [-4, 0]], steel);
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = '#4b464c';
+    for (const side of [-1, 1]) {
+      ctx.beginPath();
+      ctx.moveTo(0, 4);
+      ctx.lineTo(side * 10, 22);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.ellipse(side * 14, 36, 9, 14, -side * .3, 0, 7);
+      ctx.stroke();
+    }
+  } else if (kind === 'pliers') {
+    part([[-3, 50], [-13, 0], [-2, -50], [0, -50], [-6, 0], [0, 50]], steel);
+    part([[3, 50], [13, 0], [2, -50], [0, -50], [6, 0], [0, 50]], steel);
+  } else if (kind === 'needle') {
+    part([[-2.5, 46], [0, -50], [2.5, 46]], steel);
+    ctx.strokeStyle = RED;
+    ctx.beginPath();
+    ctx.moveTo(0, 42);
+    ctx.bezierCurveTo(26, 50, 26, 14, 10, 20);
+    ctx.stroke();
+  } else if (kind === 'syringe') {
+    part([[-9, 26], [-9, -20], [9, -20], [9, 26]], '#dfe3dc');
+    part([[-8, 25], [-8, 0], [8, 0], [8, 25]], '#5f9a7e');
+    part([[-3, 26], [-3, 44], [3, 44], [3, 26]], '#4b464c');
+    part([[-11, 44], [11, 44], [11, 49], [-11, 49]], '#4b464c');
+    ctx.beginPath();
+    ctx.moveTo(0, -20);
+    ctx.lineTo(0, -52);
+    ctx.stroke();
+  } else {
+    ctx.fillStyle = '#efe9da';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 30, 30, 0, 0, 7);
+    ctx.fill();
+    ctx.stroke();
+    for (const r of [22, 14, 6]) { ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.stroke(); }
+  }
+  ctx.restore();
+}
+
+function drawFlask(ctx, x, y, size, color) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(size, size);
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 2.5;
+  ctx.lineJoin = 'round';
+  ctx.fillStyle = '#eee7d8';
+  const bottle = [[-7, -30], [-7, -10], [-22, 18], [-18, 28], [18, 28], [22, 18], [7, -10], [7, -30]];
+  shape(ctx, bottle);
+  ctx.fillStyle = color;
+  shape(ctx, [[-15, 5], [-22, 18], [-18, 28], [18, 28], [22, 18], [15, 5]]);
+  ctx.beginPath();
+  bottle.forEach(p => ctx.lineTo(p[0], p[1]));
+  ctx.closePath();
+  ctx.stroke();
+  ctx.fillStyle = '#4b464c';
+  ctx.fillRect(-9, -38, 18, 10);
+  ctx.restore();
+}
+
+function drawArm(ctx, random) {
+  wash(ctx, 240, 300, 190, .3, random);
+  ctx.fillStyle = '#e6dcc8';
+  shape(ctx, smooth([[0, 226], [120, 236], [260, 252], [372, 262], [432, 268], [462, 292], [440, 312], [396, 326], [372, 346], [260, 372], [120, 386], [0, 392]], 8));
+  brush(ctx, [[2, 226], [120, 236], [260, 252], [372, 262], [432, 268], [462, 290]], 6, INK, random);
+  brush(ctx, [[462, 292], [440, 312], [396, 326], [372, 346], [260, 372], [120, 386], [2, 392]], 6, INK, random);
+  brush(ctx, [[386, 300], [420, 294], [448, 296]], 3, INK, random);
+  brush(ctx, [[384, 314], [412, 310], [436, 308]], 3, INK, random);
+}
+
+function bodyExercise(stage, exam) {
+  const total = exam ? 6 : 10, faults = makeFaults(stage, exam), keys = Object.keys(CIRCUITS);
+  let asked = keys[Math.floor(Math.random() * 5)], done = 0, time = 0, left = SETTINGS.body_time, over = null;
+  const lit = [];
+  return {
+    answer() { const organ = ORGANS.find(item => item.circuits.includes(asked)); return organ.spots[0]; },
+    update(dt) {
+      time += dt;
+      left -= dt;
+      over = findOrgan(stage.pointer);
+      lit.forEach(item => { item.life -= dt; });
+      if (stage.pointer.clicked && over) {
+        if (over.circuits.includes(asked)) {
+          done++;
+          left = SETTINGS.body_time;
+          playGood();
+          over.spots.forEach(spot => lit.push({ x: spot[0], y: spot[1], life: 1, color: CIRCUITS[asked].color }));
+          if (!exam) stage.say('Tenketsu trouvé.');
+          if (done >= total) return stage.win();
+          asked = shuffle(keys.filter(key => key !== asked))[0];
+        } else if (faults.miss('Cet organe suit un autre circuit.')) return;
+        else left = SETTINGS.body_time;
+      }
+      if (left <= 0) { left = SETTINGS.body_time; faults.miss('Trop lent.'); }
+    },
+    draw(ctx) {
+      ctx.drawImage(cached('torso', drawTorso), 0, 0, W, H);
+      drawOrgans(ctx, false, over);
+      lit.forEach(item => { if (item.life > 0) { drawGlow(ctx, item.x, item.y, 60 * (1.4 - item.life), '90,200,150', item.life); circle(ctx, item.x, item.y, 6, item.color); } });
+      ctx.textAlign = 'center';
+      ctx.font = '29px ' + HAND;
+      ctx.fillStyle = CIRCUITS[asked].color;
+      ctx.fillText('Circuit ' + CIRCUITS[asked].name, 240, 92);
+      if (over && !exam) {
+        ctx.font = '600 18px ' + TEXT;
+        const width = ctx.measureText(over.name).width + 18, x = clamp(stage.pointer.x, 80, W - 80), y = stage.pointer.y - 22;
+        ctx.fillStyle = '#eee7d8';
+        ctx.fillRect(x - width / 2, y - 18, width, 25);
+        ctx.fillStyle = INK;
+        ctx.fillText(over.name, x, y);
+      }
+      if (stage.playing) drawTimer(ctx, left / SETTINGS.body_time);
+      ctx.save();
+      ctx.translate(0, 62);
+      drawScore(ctx, done + ' / ' + total, faults);
+      ctx.restore();
+    }
+  };
+}
+
+function cleanExercise(stage, exam) {
+  const kinds = shuffle(['scalpel', 'scissors', 'pliers', 'needle', 'syringe', 'bandage']).slice(0, exam ? 4 : 6), faults = makeFaults(stage, exam);
+  const limit = exam ? 32 : 60, bowl = { x: 240, y: 470 };
+  const tools = kinds.map((kind, i) => {
+    const across = exam ? 2 : 3, x = exam ? 165 + (i % across) * 150 : 115 + (i % across) * 125, y = 225 + Math.floor(i / across) * 140, dirt = [];
+    for (let n = 0; n < 7; n++) dirt.push({ x: x + (Math.random() - .5) * 34, y: y - 44 + n * 14, size: 7 + Math.random() * 6, amount: 1 });
+    return { kind, x, y, dirt, clean: false };
+  });
+  let left = limit, dirty = false, warned = 0, shine = 0, last = { x: 0, y: 0 };
+  return {
+    tools, bowl,
+    get dirty() { return dirty; },
+    update(dt) {
+      left -= dt;
+      warned -= dt;
+      shine = Math.max(0, shine - dt);
+      const p = stage.pointer, moved = p.clicked ? 0 : Math.hypot(p.x - last.x, p.y - last.y);
+      last = { x: p.x, y: p.y };
+      if (p.down && Math.hypot(p.x - bowl.x, p.y - bowl.y) < 48 && dirty) { dirty = false; shine = 1; playGood(); if (!exam) stage.say('Mains purifiées.'); }
+      const tool = tools.find(item => Math.abs(p.x - item.x) < 46 && Math.abs(p.y - item.y) < 64);
+      if (p.down && tool) {
+        if (dirty) {
+          if (warned <= 0) {
+            warned = 1.2;
+            tool.clean = false;
+            tool.dirt.forEach(spot => { spot.amount = 1; });
+            p.down = false;
+            if (faults.miss('Contamination croisée : mains sales.')) return;
+          }
+        } else if (!tool.clean) {
+          tool.dirt.forEach(spot => { if (Math.hypot(p.x - spot.x, p.y - spot.y) < 24) spot.amount = Math.max(0, spot.amount - Math.min(moved, 40) * .013); });
+          if (tool.dirt.every(spot => spot.amount < .08)) {
+            tool.clean = true;
+            dirty = true;
+            p.down = false;
+            playGood();
+            if (tools.every(item => item.clean)) return stage.win();
+            if (!exam) stage.say('Outil propre. Et vos mains ?');
+          }
+        }
+      }
+      if (left <= 0) stage.lose('Le patient ne pouvait plus attendre.');
+    },
+    draw(ctx) {
+      ctx.drawImage(cached('tray', (c, random) => {
+        wash(c, 240, 300, 190, .3, random);
+        c.fillStyle = '#8c9390';
+        shape(c, [[42, 156], [438, 152], [442, 420], [38, 424]]);
+        c.fillStyle = '#ebe5d6';
+        shape(c, [[54, 166], [427, 163], [431, 409], [50, 412]]);
+        brush(c, [[42, 156], [240, 151], [438, 152]], 5, INK, random);
+        brush(c, [[38, 424], [240, 420], [442, 420]], 7, INK, random);
+        brush(c, [[42, 156], [40, 290], [38, 424]], 5, INK, random);
+        brush(c, [[438, 152], [441, 290], [442, 420]], 5, INK, random);
+      }), 0, 0, W, H);
+      tools.forEach(tool => {
+        if (tool.clean) drawGlow(ctx, tool.x, tool.y, 62, '90,200,150', .5);
+        drawTool(ctx, tool.kind, tool.x, tool.y, .95, 0);
+        tool.dirt.forEach(spot => { ctx.globalAlpha = spot.amount * .85; circle(ctx, spot.x, spot.y, spot.size, '#6b3524'); });
+        ctx.globalAlpha = 1;
+      });
+      drawGlow(ctx, bowl.x, bowl.y, 66 + shine * 40, '90,200,150', dirty ? .8 : .35);
+      ctx.fillStyle = '#3f3a40';
+      ctx.beginPath();
+      ctx.ellipse(bowl.x, bowl.y + 6, 46, 24, 0, 0, 7);
+      ctx.fill();
+      ctx.fillStyle = '#6fc3a0';
+      ctx.beginPath();
+      ctx.ellipse(bowl.x, bowl.y, 39, 15, 0, 0, 7);
+      ctx.fill();
+      circle(ctx, stage.pointer.x, stage.pointer.y, 13, dirty ? 'rgba(107,53,36,.6)' : 'rgba(70,170,125,.5)');
+      if (stage.playing) drawTimer(ctx, left / limit);
+      ctx.save();
+      ctx.translate(0, -8);
+      drawScore(ctx, tools.filter(tool => tool.clean).length + ' / ' + tools.length, faults);
+      ctx.restore();
+    }
+  };
+}
+
+function choiceExercise(stage, exam, data) {
+  const total = exam ? data.exam_count : data.count, limit = exam ? data.exam_time : data.time, faults = makeFaults(stage, exam);
+  let cases = shuffle(data.cases), index = 0, left = limit, time = 0;
+  const across = data.across || 1, wide_box = across === 1 ? 320 : 196, rows = Math.ceil(data.options.length / across), tall = 46;
+  const boxes = data.options.map((option, i) => ({ x: across === 1 ? 80 : 38 + (i % across) * 208, y: 512 - rows * 54 + Math.floor(i / across) * 54, w: wide_box, h: tall }));
+  return {
+    answer() { const box = boxes[data.options.findIndex(option => option.id === cases[index].answer)]; return [box.x + box.w / 2, box.y + box.h / 2]; },
+    update(dt) {
+      time += dt;
+      left -= dt;
+      const now = cases[index], pick = stage.pointer.clicked ? boxes.findIndex(box => inBox(stage.pointer, box)) : -1;
+      if (pick >= 0) {
+        if (data.options[pick].id === now.answer) {
+          playGood();
+          index++;
+          left = limit;
+          if (!exam) stage.say(data.good);
+          if (index >= total) { index = total - 1; stage.win(); }
+          return;
+        }
+        if (faults.miss(data.bad)) return;
+        left = limit;
+        cases = cases.slice(0, index).concat(shuffle(cases.slice(index)));
+      }
+      if (left <= 0) { left = limit; faults.miss('Trop lent.'); }
+    },
+    draw(ctx) {
+      const now = cases[index], bottom = boxes[0].y - 18;
+      ctx.drawImage(cached('choice', (c, random) => { wash(c, 240, 300, 190, .3, random); drops(c, 240, 300, 220, 30, random); }), 0, 0, W, H);
+      drawNote(ctx, 40, 150, 400, bottom - 150);
+      if (data.color) drawFlask(ctx, 84, 206, .95, now.color);
+      const x = data.color ? 128 : 62;
+      ctx.textAlign = 'left';
+      ctx.fillStyle = INK;
+      ctx.font = '23px ' + HAND;
+      ctx.fillText(now.title, x, 184);
+      ctx.font = '18px ' + TEXT;
+      let y = 214;
+      now.signs.forEach(sign => { circle(ctx, x + 5, y - 6, 3, INK); y = drawLines(ctx, sign, x + 18, y, 424 - x - 18, 22) + 3; });
+      if (now.pulse) drawPulse(ctx, 62, bottom - 26, 356, now.pulse, time);
+      boxes.forEach((box, i) => drawChoice(ctx, box, data.options[i].text, inBox(stage.pointer, box) && stage.playing, data.options[i].color));
+      if (stage.playing) drawTimer(ctx, left / limit);
+      ctx.save();
+      ctx.translate(0, -8);
+      drawScore(ctx, (index + 1) + ' / ' + total, faults);
+      ctx.restore();
+    }
+  };
+}
+
+const SIGNS = {
+  count: 6, exam_count: 4, time: 16, exam_time: 11, good: 'Bon diagnostic.', bad: 'Mauvais diagnostic. Relisez les signes.',
+  options: [{ id: 'wound', text: 'Blessure physique' }, { id: 'poison', text: 'Empoisonnement' }, { id: 'empty', text: 'Épuisement chakrique' }],
+  cases: [
+    { title: 'Genin, retour de mission', signs: ['Douleur vive au bras', 'L’os fait un angle anormal', 'Chakra stable'], pulse: 'good', answer: 'wound' },
+    { title: 'Garde des portes', signs: ['Se tient les côtes, à un seul endroit', 'Tache de sang sur la veste'], pulse: 'good', answer: 'wound' },
+    { title: 'Élève de l’Académie', signs: ['Coupure nette à la cuisse', 'Conscient, répond bien'], pulse: 'good', answer: 'wound' },
+    { title: 'Éclaireur', signs: ['Peau verdâtre', 'Son chakra varie sans raison', 'Simple éraflure à la joue'], pulse: 'wild', answer: 'poison' },
+    { title: 'Marchand de passage', signs: ['Lèvres violacées', 'Chakra instable', 'Aucune douleur précise'], pulse: 'wild', answer: 'poison' },
+    { title: 'Chunin, après le repas', signs: ['Teint gris, sueurs', 'Le chakra s’emballe puis retombe'], pulse: 'wild', answer: 'poison' },
+    { title: 'Ninja sensoriel', signs: ['Inconscient', 'Aucune blessure apparente', 'Circuits presque vides'], pulse: 'weak', answer: 'empty' },
+    { title: 'Genin à l’entraînement', signs: ['Désorienté, ne sait plus où il est', 'Pas une égratignure', 'Presque aucun chakra'], pulse: 'weak', answer: 'empty' },
+    { title: 'Jonin, fin de combat', signs: ['S’est effondré sans être touché', 'Teint normal', 'Circuits vides'], pulse: 'weak', answer: 'empty' }
+  ]
+};
+
+const TRIAGE = {
+  count: 7, exam_count: 5, time: 13, exam_time: 9, across: 2, good: 'Bien trié. Suivant.', bad: 'Mauvaise priorité.',
+  options: [{ id: 'stable', text: 'Soigner en premier' }, { id: 'unstable', text: 'Stabiliser tout de suite' }, { id: 'light', text: 'Faire attendre' }, { id: 'lost', text: 'Ne pas mobiliser' }],
+  cases: [
+    { title: 'Plaie profonde au ventre', signs: ['Saignement contenu', 'Respire bien, état grave mais stable'], pulse: 'good', answer: 'stable' },
+    { title: 'Jambe broyée', signs: ['Garrot déjà posé, il tient', 'Conscient, état grave mais stable'], pulse: 'good', answer: 'stable' },
+    { title: 'Brûlure étendue au dos', signs: ['État grave', 'Respiration régulière, rien n’évolue'], pulse: 'good', answer: 'stable' },
+    { title: 'Lame dans le flanc', signs: ['Le sang coule toujours', 'Il perd connaissance'], pulse: 'wild', answer: 'unstable' },
+    { title: 'Choc à la poitrine', signs: ['Respire de plus en plus mal', 'Son état chute vite'], pulse: 'wild', answer: 'unstable' },
+    { title: 'Hémorragie au cou', signs: ['Comprimée, mais elle repart', 'Pouls qui s’affole'], pulse: 'wild', answer: 'unstable' },
+    { title: 'Cheville foulée', signs: ['Marche en boitant', 'Plaisante avec les autres'], pulse: 'good', answer: 'light' },
+    { title: 'Coupure à la main', signs: ['Ne saigne presque plus', 'Crie très fort'], pulse: 'good', answer: 'light' },
+    { title: 'Éclats dans l’avant-bras', signs: ['Superficiels', 'Aide à porter les blessés'], pulse: 'good', answer: 'light' },
+    { title: 'Retrouvé sous les gravats', signs: ['Ne respire plus depuis longtemps', 'Aucun chakra'], pulse: 'none', answer: 'lost' },
+    { title: 'Corps froid', signs: ['Aucune réaction', 'Circuits éteints'], pulse: 'none', answer: 'lost' }
+  ]
+};
+
+const POISONS = {
+  count: 6, exam_count: 4, time: 13, exam_time: 9, across: 2, color: true, good: 'Le poison est neutralisé.', bad: 'Mauvais antidote, le poison avance.',
+  options: [{ id: 'cold', text: 'Froide', color: '#6fa6c9' }, { id: 'hot', text: 'Chaude', color: '#c4562e' }, { id: 'wet', text: 'Humide', color: '#2c5f96' }, { id: 'dry', text: 'Sèche', color: '#c9a857' }, { id: 'quick', text: 'Vive', color: '#8fae3c' }, { id: 'lavender', text: 'Lavande noire', color: '#4a3a5e' }],
+  cases: [
+    { title: 'Chakra rouge sombre', signs: ['Le sang semble bouillir', 'Peau brûlante'], color: '#8e2f1c', answer: 'cold' },
+    { title: 'Chakra bleu pâle', signs: ['Doigts gelés', 'Il grelotte en plein soleil'], color: '#a9c6d6', answer: 'hot' },
+    { title: 'Chakra ocre', signs: ['Lèvres fendues', 'Une soif que rien n’arrête'], color: '#b98a3a', answer: 'wet' },
+    { title: 'Chakra bleu nuit', signs: ['Les poumons se remplissent', 'Il suffoque comme un noyé'], color: '#26405f', answer: 'dry' },
+    { title: 'Chakra gris', signs: ['Ne sent plus ses jambes', 'Paupières lourdes'], color: '#77757c', answer: 'quick' },
+    { title: 'Chakra jaune vif', signs: ['Tremble et s’agite', 'Impossible de le tenir allongé'], color: '#d3b52e', answer: 'lavender' }
+  ]
+};
+
+function woundExercise(stage, exam) {
+  const total = exam ? 5 : 8, wraps = exam ? 3 : 5, faults = makeFaults(stage, exam);
+  let press = 0, speed = 0, blood = .2, done = 0, time = 0, phase = 'press', turns = 0, wait = 0;
+  const middle = () => .56 + .1 * Math.sin(time * 1.7), pull = () => .5 + .5 * Math.sin(time * (exam ? 3.1 : 2.5));
+  return {
+    get phase() { return phase; }, get press() { return press; }, get middle() { return middle(); }, get pull() { return pull(); }, get wait() { return wait; },
+    update(dt) {
+      time += dt;
+      wait -= dt;
+      if (phase === 'press') {
+        speed += ((stage.pointer.down ? .75 : -.65) - speed) * Math.min(1, dt * 7);
+        press = clamp(press + speed * dt, 0, 1);
+        const gap = press - middle();
+        if (Math.abs(gap) < .16) { done += dt; blood = Math.max(0, blood - dt * .1); }
+        else blood += dt * (gap < 0 ? .16 : .12);
+        if (!exam) stage.say(Math.abs(gap) < .16 ? 'Le saignement ralentit. Tenez.' : gap < 0 ? 'Pressez plus fort.' : 'Trop fort : vous coupez la circulation.');
+        if (blood >= 1) return stage.lose('Le patient a perdu trop de sang.');
+        if (done >= total) { phase = 'wrap'; wait = .7; playGood(); stage.say(exam ? '' : 'Bandage : cliquez quand la tension est juste.'); }
+      } else if (stage.pointer.clicked && wait <= 0) {
+        const tension = pull();
+        wait = .35;
+        if (tension > .36 && tension < .68) {
+          turns++;
+          playGood();
+          if (turns >= wraps) return stage.win();
+          if (!exam) stage.say('Bien posé.');
+        } else faults.miss(tension >= .68 ? 'Trop serré.' : 'Trop lâche.');
+      }
+    },
+    draw(ctx) {
+      ctx.drawImage(cached('arm', drawArm), 0, 0, W, H);
+      if (phase === 'press') drawGlow(ctx, 205, 312, 40 + blood * 110, '150,28,22', .75);
+      ctx.fillStyle = '#7c1d16';
+      shape(ctx, smooth([[160, 318], [190, 300], [226, 304], [252, 300], [230, 318], [196, 326], [160, 318]], 6));
+      if (phase === 'press') {
+        for (let i = 0; i < 9; i++) {
+          const t = (time * .8 + i / 9) % 1;
+          ctx.globalAlpha = (1 - t) * clamp(blood * 1.6, 0, 1);
+          circle(ctx, 176 + i * 8, 320 + t * 150, 4 + (i % 3), '#8e1f17');
+        }
+        ctx.globalAlpha = 1;
+        drawGlow(ctx, 205, 300, 40 + press * 46, '90,200,150', press);
+        ctx.fillStyle = '#e6dcc8';
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = 4;
+        ctx.lineJoin = 'round';
+        const top = 150 + press * 34;
+        ctx.beginPath();
+        smooth([[150, top - 60], [146, top + 40], [164, top + 96], [186, top + 118], [206, top + 122], [228, top + 118], [248, top + 98], [262, top + 40], [256, top - 60]], 6).forEach(p => ctx.lineTo(p[0], p[1]));
+        ctx.fill();
+        ctx.stroke();
+        ctx.lineWidth = 2.5;
+        for (const x of [186, 206, 227]) { ctx.beginPath(); ctx.moveTo(x, top + 64); ctx.lineTo(x, top + 114); ctx.stroke(); }
+        drawEnso(ctx, 420, 128, 26, 1, 'rgba(25,22,28,.13)', 8);
+        drawEnso(ctx, 420, 128, 26, clamp(done / total, 0, 1), INK, 8);
+        if (!exam) {
+          ctx.fillStyle = 'rgba(31,111,84,.28)';
+          ctx.fillRect(140 + (middle() - .16) * 260, 452, .32 * 260, 24);
+          ctx.fillStyle = INK;
+          ctx.fillRect(140, 463, 260, 3);
+          circle(ctx, 140 + press * 260, 464, 9, Math.abs(press - middle()) < .16 ? GREEN : RED);
+        }
+      } else {
+        const tension = pull(), fine = tension > .36 && tension < .68;
+        for (let i = 0; i < turns; i++) {
+          const x = 140 + i * (130 / wraps);
+          ctx.fillStyle = '#f1ecdf';
+          ctx.strokeStyle = INK;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          [[x, 236 + i], [x + 40, 240 + i], [x + 28, 384 - i * 2], [x - 12, 386 - i * 2]].forEach(p => ctx.lineTo(p[0], p[1]));
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        }
+        ctx.strokeStyle = '#f1ecdf';
+        ctx.lineWidth = 24;
+        ctx.lineCap = 'butt';
+        const x = 158 + turns * (130 / wraps);
+        ctx.beginPath();
+        ctx.moveTo(x, 240);
+        ctx.quadraticCurveTo(x + 40 - tension * 40, 180, x + 90, 170 - tension * 24);
+        ctx.stroke();
+        drawTool(ctx, 'bandage', x + 98, 166 - tension * 24, .9, time);
+        ctx.fillStyle = 'rgba(25,22,28,.15)';
+        ctx.fillRect(110, 446, 260, 20);
+        if (!exam) { ctx.fillStyle = 'rgba(31,111,84,.4)'; ctx.fillRect(110 + .36 * 260, 446, .32 * 260, 20); }
+        ctx.fillStyle = exam ? INK : fine ? GREEN : RED;
+        ctx.fillRect(107 + tension * 260, 438, 6, 36);
+        ctx.fillStyle = INK;
+        ctx.font = '600 16px ' + TEXT;
+        ctx.textAlign = 'left';
+        ctx.fillText('lâche', 110, 492);
+        ctx.textAlign = 'right';
+        ctx.fillText('serré', 370, 492);
+        drawScore(ctx, turns + ' / ' + wraps, faults);
+      }
+    }
+  };
+}
+
+function scalpelExercise(stage, exam) {
+  const faults = makeFaults(stage, exam), start = Math.random() * 6, path = [], room = exam ? 19 : 22;
+  for (let i = 0; i <= 130; i++) { const t = i / 130; path.push([240 + Math.sin(t * 5 + start) * 58 * Math.sin(Math.PI * Math.min(1, t * 1.15 + .05)), 165 + t * 310]); }
+  const stitches = [];
+  for (let i = 0; i < (exam ? 6 : 10); i++) { const p = path[8 + Math.round(i * 114 / (exam ? 5 : 9))]; stitches.push([p[0] + (i % 2 ? 26 : -26), p[1]]); }
+  let index = 0, phase = 'cut', cutting = false, sewn = 0, fast = 0, last = { x: 0, y: 0 };
+  return {
+    path, stitches,
+    get index() { return index; }, get phase() { return phase; }, get sewn() { return sewn; },
+    update(dt) {
+      const p = stage.pointer;
+      if (phase === 'cut') {
+        if (!p.down) cutting = false;
+        if (p.clicked && Math.hypot(p.x - path[index][0], p.y - path[index][1]) < 26) { cutting = true; fast = 0; last = { x: p.x, y: p.y }; }
+        if (cutting) {
+          fast = mix(fast, Math.hypot(p.x - last.x, p.y - last.y) / dt, Math.min(1, dt * 9));
+          last = { x: p.x, y: p.y };
+          let near = index, best = 1e9;
+          for (let i = index; i <= Math.min(path.length - 1, index + 14); i++) { const d = Math.hypot(p.x - path[i][0], p.y - path[i][1]); if (d < best) { best = d; near = i; } }
+          if (fast > SETTINGS.cut_speed) { cutting = false; p.down = false; faults.miss('Geste trop brusque.'); return; }
+          if (best > room) { cutting = false; p.down = false; faults.miss('La lame a dérapé.'); return; }
+          index = near;
+          if (!exam) stage.say('Lentement. Gardez la même allure.');
+          if (index >= path.length - 2) { phase = 'sew'; playGood(); stage.say(exam ? '' : 'Suture : piquez les points, de haut en bas.'); }
+        }
+      } else if (p.clicked) {
+        const pick = stitches.findIndex((s, i) => i >= sewn && Math.hypot(p.x - s[0], p.y - s[1]) < 17);
+        if (pick === sewn) { sewn++; playGood(); if (sewn >= stitches.length) stage.win(); }
+        else if (pick > sewn) faults.miss('Un point a été sauté.');
+      }
+    },
+    draw(ctx) {
+      ctx.drawImage(cached('skin', (c, random) => {
+        wash(c, 240, 320, 190, .3, random);
+        c.fillStyle = '#e6dcc8';
+        shape(c, [[92, 146], [388, 143], [392, 497], [88, 500]]);
+        for (let i = 0; i < 40; i++) brush(c, [[100 + random() * 260, 156 + random() * 330], [120 + random() * 260, 156 + random() * 330]], 1, 'rgba(120,95,65,.12)', random, true);
+        brush(c, [[92, 146], [240, 141], [388, 143]], 6, INK, random);
+        brush(c, [[388, 143], [393, 320], [392, 497]], 6, INK, random);
+        brush(c, [[392, 497], [240, 501], [88, 500]], 6, INK, random);
+        brush(c, [[88, 500], [87, 320], [92, 146]], 6, INK, random);
+      }), 0, 0, W, H);
+      ctx.lineCap = ctx.lineJoin = 'round';
+      if (phase === 'cut') {
+        ctx.strokeStyle = 'rgba(31,111,84,.75)';
+        ctx.lineWidth = 3;
+        ctx.setLineDash([8, 8]);
+        ctx.beginPath();
+        path.slice(index).forEach(p => ctx.lineTo(p[0], p[1]));
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      const cut = path.slice(0, phase === 'cut' ? index + 1 : path.length);
+      if (cut.length > 1) {
+        const open = phase === 'cut' ? 9 : 9 - 6 * sewn / stitches.length;
+        for (const line of [[open, '#6f1a14'], [open * .4, '#b5463a']]) {
+          ctx.strokeStyle = line[1];
+          ctx.lineWidth = line[0];
+          ctx.beginPath();
+          cut.forEach(p => ctx.lineTo(p[0], p[1]));
+          ctx.stroke();
+        }
+      }
+      if (phase === 'cut') {
+        if (!cutting) { ctx.strokeStyle = GREEN; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(path[index][0], path[index][1], 14, 0, 7); ctx.stroke(); }
+        drawTool(ctx, 'scalpel', stage.pointer.x + 34, stage.pointer.y - 37, 1, Math.PI + .72);
+      } else {
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        stitches.slice(0, sewn).forEach(s => ctx.lineTo(s[0], s[1]));
+        ctx.stroke();
+        stitches.forEach((s, i) => circle(ctx, s[0], s[1], i < sewn ? 4 : 7, i < sewn ? INK : !exam && i === sewn ? GREEN : 'rgba(25,22,28,.4)'));
+        drawTool(ctx, 'needle', stage.pointer.x + 16, stage.pointer.y + 46, 1, -.32);
+      }
+      drawScore(ctx, phase === 'cut' ? 'Incision' : 'Suture', faults);
+    }
+  };
+}
+
+function orbExercise(stage, exam) {
+  const faults = makeFaults(stage, exam), total = exam ? 3 : 4, limit = exam ? 32 : 50, spots = [];
+  while (spots.length < total) {
+    const spot = { x: 155 + Math.random() * 170, y: 185 + Math.random() * 300, found: false };
+    if (spots.every(other => Math.hypot(other.x - spot.x, other.y - spot.y) > 75)) spots.push(spot);
+  }
+  let phase = 'form', power = 0, time = 0, left = limit, beat = 0;
+  const orb = { x: 240, y: 330 };
+  const nearest = () => spots.filter(spot => !spot.found).reduce((best, spot) => { const d = Math.hypot(orb.x - spot.x, orb.y - spot.y); return d < best.d ? { d, spot } : best; }, { d: 999, spot: null });
+  return {
+    orb, get phase() { return phase; }, get power() { return power; }, nearest,
+    update(dt) {
+      time += dt;
+      const p = stage.pointer;
+      if (phase === 'form') {
+        if (p.down) power += dt * .55;
+        else if (power > .05) {
+          if (power >= .7 && power <= .95) { phase = 'search'; playGood(); stage.say(exam ? '' : 'Guidez l’orbe. Cliquez là où elle réagit le plus.'); return; }
+          const reason = power < .7 ? 'L’orbe est trop faible.' : 'L’orbe est surchargée.';
+          power = 0;
+          faults.miss(reason);
+          return;
+        }
+        if (power > 1.05) { power = 0; p.down = false; faults.miss('L’orbe a éclaté.'); }
+        return;
+      }
+      left -= dt;
+      const dx = p.x - orb.x, dy = p.y - orb.y, d = Math.hypot(dx, dy) || 1, step = Math.min(d, 210 * dt);
+      orb.x += dx / d * step;
+      orb.y += dy / d * step;
+      const close = nearest();
+      beat += dt * clamp(9 - close.d / 14, 1, 9);
+      if (p.clicked) {
+        if (close.d < 24) {
+          close.spot.found = true;
+          playGood();
+          if (spots.every(spot => spot.found)) return stage.win();
+          if (!exam) stage.say('Blessure localisée.');
+        } else if (faults.miss('Il n’y a rien ici.')) return;
+      }
+      if (left <= 0) stage.lose('L’orbe s’est dissipée.');
+    },
+    draw(ctx) {
+      if (phase === 'form') {
+        ctx.drawImage(cached('hands', (c, random) => {
+          wash(c, 240, 330, 190, .35, random);
+          c.fillStyle = '#e6dcc8';
+          for (const side of [-1, 1]) {
+            const at = p => [240 + side * p[0], p[1]];
+            shape(c, smooth([[230, 500], [150, 430], [96, 388], [50, 356], [34, 372], [48, 396], [40, 414], [58, 430], [74, 450], [150, 520]].map(at), 8));
+            brush(c, [[230, 500], [150, 430], [96, 388], [50, 356]].map(at), 6, INK, random);
+            brush(c, [[50, 356], [34, 372], [48, 396], [40, 414], [58, 430], [74, 450], [150, 520]].map(at), 6, INK, random);
+            brush(c, [[50, 394], [84, 408], [104, 420]].map(at), 3, INK, random);
+          }
+        }), 0, 0, W, H);
+        const size = 14 + power * 70, wild = Math.max(0, power - .9) * 40;
+        drawGlow(ctx, 240, 300, size * 2.2, '120,220,175', .8);
+        circle(ctx, 240 + Math.sin(time * 40) * wild, 300, size, 'rgba(250,255,250,.95)');
+        if (!exam) {
+          ctx.lineWidth = 17;
+          ctx.strokeStyle = 'rgba(31,111,84,.28)';
+          ctx.beginPath();
+          ctx.arc(240, 300, 14 + .825 * 70, 0, 7);
+          ctx.stroke();
+        }
+        drawScore(ctx, '', faults);
+        return;
+      }
+      ctx.drawImage(cached('torso', drawTorso), 0, 0, W, H);
+      ctx.fillStyle = 'rgba(20,24,26,.55)';
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(5, 5, W - 10, H - 10);
+      ctx.clip();
+      ctx.fillRect(0, 0, W, H);
+      const close = nearest(), pulse = .5 + .5 * Math.sin(beat * 3), near = clamp(1 - close.d / 130, 0, 1);
+      drawGlow(ctx, orb.x, orb.y, 70 + near * 36 * pulse, near > .82 ? '255,150,110' : '150,240,195', .75);
+      spots.forEach(spot => {
+        const d = Math.hypot(orb.x - spot.x, orb.y - spot.y);
+        ctx.globalAlpha = spot.found ? 1 : clamp(.55 - d / 60, 0, .5);
+        circle(ctx, spot.x, spot.y, 11, '#b5342a');
+        if (spot.found) { ctx.strokeStyle = '#f1e9da'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(spot.x, spot.y, 17, 0, 7); ctx.stroke(); }
+      });
+      ctx.globalAlpha = 1;
+      circle(ctx, orb.x, orb.y, 11 + pulse * near * 7, '#fbfffb');
+      ctx.restore();
+      drawNote(ctx, 338, 74, 118, 60);
+      drawScore(ctx, spots.filter(spot => spot.found).length + ' / ' + total, faults);
+      if (stage.playing) drawTimer(ctx, left / limit);
+    }
+  };
+}
+
+function painExercise(stage, exam) {
+  const total = exam ? 7 : 12, lines = [205, 315, 425], limit = exam ? 2 : 4, signals = [];
+  let done = 0, pain = 0, wait = .6, time = 0, flash = [0, 0, 0];
+  function hurt(reason) {
+    pain++;
+    playBad();
+    if (!exam) stage.say(reason);
+    if (pain >= limit) stage.lose('Choc douloureux : le patient s’est débattu.');
+  }
+  return {
+    signals, lines,
+    update(dt) {
+      time += dt;
+      wait -= dt;
+      flash = flash.map(value => Math.max(0, value - dt * 3));
+      if (wait <= 0) {
+        const row = Math.floor(Math.random() * 3);
+        signals.push({ row, x: 62, speed: (exam ? 175 : 140) + Math.random() * 60 + done * 3 });
+        wait = (exam ? .95 : 1.15) + Math.random() * .35;
+      }
+      signals.forEach(signal => { signal.x += signal.speed * dt; });
+      if (stage.pointer.clicked && Math.abs(stage.pointer.x - 240) < 60) {
+        const row = lines.findIndex(y => Math.abs(stage.pointer.y - y) < 44);
+        if (row >= 0) {
+          const hit = signals.findIndex(signal => signal.row === row && Math.abs(signal.x - 240) < 30);
+          if (hit >= 0) {
+            signals.splice(hit, 1);
+            flash[row] = 1;
+            done++;
+            playGood();
+            if (!exam) stage.say('Signal coupé.');
+            if (done >= total) return stage.win();
+          } else { hurt('Trop tôt ou trop tard.'); if (!stage.playing) return; }
+        }
+      }
+      const late = signals.findIndex(signal => signal.x > 404);
+      if (late >= 0) { signals.splice(late, 1); hurt('La douleur est passée.'); }
+    },
+    draw(ctx) {
+      ctx.drawImage(cached('nerves', (c, random) => {
+        wash(c, 240, 315, 190, .35, random);
+        for (const y of lines) {
+          brush(c, [[60, y], [130, y - 7], [240, y], [340, y + 6], [412, y]], 9, '#8b8074', random);
+          drops(c, 48, y, 22, 14, random, '#8e1f17');
+          brush(c, [[30, y - 14], [50, y + 2], [34, y + 18]], 9, '#8e1f17', random);
+        }
+      }), 0, 0, W, H);
+      drawGlow(ctx, 428, 315, 90, '170,40,30', pain / limit * .8);
+      ctx.font = '60px ' + HAND;
+      ctx.fillStyle = pain ? RED : INK;
+      ctx.textAlign = 'center';
+      ctx.fillText('脳', 428, 335);
+      lines.forEach((y, row) => {
+        if (flash[row]) drawGlow(ctx, 240, y, 74, '90,200,150', flash[row]);
+        ctx.strokeStyle = GREEN;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(240, y, 27, 0, 7);
+        ctx.stroke();
+        circle(ctx, 240, y, 6, GREEN);
+      });
+      signals.forEach(signal => { drawGlow(ctx, signal.x, lines[signal.row], 28, '200,50,35', .8); circle(ctx, signal.x, lines[signal.row], 9, '#c23a28'); });
+      drawScore(ctx, done + ' / ' + total, { count: pain, limit: exam ? 1 : limit });
+    }
+  };
+}
+
+function bladeExercise(stage, exam) {
+  const faults = makeFaults(stage, exam), start = Math.random() * 6, room = exam ? 25 : 29, vessels = [{ x: 150, y: 400 }, { x: 334, y: 372 }, { x: 176, y: 262 }];
+  const layers = shuffle([{ id: 0, text: 'La peau' }, { id: 1, text: 'Le muscle' }, { id: 2, text: 'Les tissus' }]), order = [1, 2, 0];
+  const center = y => 240 + Math.sin((y - 430) * .021) * 34 * Math.min(1, (430 - y) / 60), top = 172;
+  const boxes = layers.map((layer, i) => ({ x: 110, y: 330 + i * 58, w: 260, h: 48 }));
+  let phase = 'secure', held = false, sewn = 0, time = start, warned = 0;
+  const tip = { x: 240, y: 430 };
+  return {
+    vessels, tip, center, get phase() { return phase; }, get held() { return held; },
+    answer() { const box = boxes[layers.findIndex(layer => layer.id === order[sewn])]; return [box.x + box.w / 2, box.y + box.h / 2]; },
+    update(dt) {
+      time += dt;
+      const p = stage.pointer;
+      if (phase === 'secure') {
+        if (!p.clicked) return;
+        const vessel = vessels.find(item => !item.closed && Math.hypot(p.x - item.x, p.y - item.y) < 28);
+        if (vessel) {
+          vessel.closed = true;
+          playGood();
+          if (vessels.every(item => item.closed)) { phase = 'pull'; stage.say(exam ? '' : 'Tout est sécurisé. Tirez la lame, sans toucher les bords.'); }
+          else if (!exam) stage.say('Vaisseau fermé.');
+        } else if (Math.abs(p.x - 240) < 40 && p.y > 160 && p.y < 470) faults.miss('Hémorragie : il fallait sécuriser d’abord.');
+      } else if (phase === 'pull') {
+        if (p.clicked && Math.hypot(p.x - tip.x, p.y - tip.y) < 40) held = true;
+        if (!p.down) held = false;
+        if (!held) return;
+        const dx = p.x - tip.x, dy = p.y - tip.y, d = Math.hypot(dx, dy) || 1, step = Math.min(d, 130 * dt);
+        tip.x += dx / d * step;
+        tip.y = Math.min(432, tip.y + dy / d * step);
+        if (Math.abs(tip.x - center(tip.y)) > room - 7) {
+          held = false;
+          p.down = false;
+          tip.x = 240;
+          tip.y = 430;
+          if (faults.miss('La lame a touché les chairs.')) return;
+        }
+        if (tip.y <= top) { phase = 'sew'; playGood(); stage.say(exam ? '' : 'Refermez, dans le bon ordre.'); }
+      } else if (p.clicked) {
+        const pick = boxes.findIndex(box => inBox(p, box));
+        if (pick < 0 || layers[pick].done) return;
+        if (layers[pick].id === order[sewn]) { layers[pick].done = true; sewn++; playGood(); if (sewn === 3) stage.win(); }
+        else faults.miss('Ce n’est pas la bonne couche.');
+      }
+    },
+    draw(ctx) {
+      ctx.drawImage(cached('flesh', (c, random) => {
+        wash(c, 240, 320, 190, .3, random);
+        c.fillStyle = '#b77d68';
+        shape(c, [[60, 214], [420, 210], [424, 494], [56, 498]]);
+        c.fillStyle = '#d9b48f';
+        shape(c, [[60, 180], [420, 176], [420, 214], [60, 218]]);
+        c.fillStyle = '#e8d8bd';
+        shape(c, [[60, 160], [420, 156], [420, 180], [60, 184]]);
+        for (let i = 0; i < 46; i++) { const x = 66 + random() * 300, y = 228 + random() * 256; brush(c, [[x, y], [x + 26, y + 3], [x + 52, y]], 3, 'rgba(110,45,35,.35)', random, true); }
+        brush(c, [[60, 158], [240, 154], [420, 156]], 7, INK, random);
+        brush(c, [[60, 158], [57, 330], [56, 498]], 5, INK, random);
+        brush(c, [[420, 156], [423, 330], [424, 494]], 5, INK, random);
+        brush(c, [[56, 498], [240, 494], [424, 494]], 5, INK, random);
+      }), 0, 0, W, H);
+      if (phase !== 'sew') {
+        ctx.fillStyle = phase === 'pull' ? '#f0dcc6' : '#8a4a3c';
+        ctx.beginPath();
+        for (let y = 448; y >= 156; y -= 6) ctx.lineTo(center(y) - room, y);
+        for (let y = 156; y <= 448; y += 6) ctx.lineTo(center(y) + room, y);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = '#6f1a14';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        vessels.forEach(vessel => {
+          const beat = 1 + Math.sin(time * 6) * .14;
+          ctx.lineWidth = 11;
+          ctx.lineCap = 'round';
+          ctx.strokeStyle = vessel.closed ? '#6d6a70' : '#a3261b';
+          ctx.beginPath();
+          ctx.moveTo(vessel.x - 48, vessel.y + 12);
+          ctx.quadraticCurveTo(vessel.x, vessel.y - 20, vessel.x + 48, vessel.y + 10);
+          ctx.stroke();
+          if (vessel.closed) drawTool(ctx, 'pliers', vessel.x, vessel.y + 22, .7, 0);
+          else { ctx.strokeStyle = exam ? '#a3261b' : GREEN; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(vessel.x, vessel.y, 24 * beat, 0, 7); ctx.stroke(); }
+        });
+        ctx.save();
+        ctx.translate(tip.x, tip.y);
+        ctx.rotate(Math.atan2(center(tip.y - 60) - tip.x, 60) * .6);
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = 2.5;
+        ctx.fillStyle = '#b9bcc0';
+        ctx.beginPath();
+        [[0, 6], [-11, -30], [-6, -96], [6, -96], [11, -30]].forEach(p => ctx.lineTo(p[0], p[1]));
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#4b464c';
+        ctx.fillRect(-6, -150, 12, 56);
+        ctx.beginPath();
+        ctx.arc(0, -160, 10, 0, 7);
+        ctx.lineWidth = 5;
+        ctx.stroke();
+        ctx.restore();
+        if (phase === 'pull' && !held) { ctx.strokeStyle = GREEN; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(tip.x, tip.y - 6, 21, 0, 7); ctx.stroke(); }
+      } else {
+        ctx.fillStyle = '#6f1a14';
+        shape(ctx, smooth([[224, 156], [214, 230], [236, 306], [240, 312], [246, 304], [264, 230], [256, 156]], 6));
+        layers.forEach((layer, i) => { if (layer.done) { ctx.globalAlpha = .35; } drawChoice(ctx, boxes[i], layer.text, !layer.done && inBox(stage.pointer, boxes[i]) && stage.playing); ctx.globalAlpha = 1; });
+      }
+      drawScore(ctx, { secure: 'Sécuriser', pull: 'Extraire', sew: 'Refermer' }[exam ? '' : phase] || '', faults);
+    }
+  };
+}
+
+function giveExercise(stage, exam) {
+  const total = exam ? 9 : 14, start = Math.random() * 6, trail = [];
+  let mine = 0, life = .6, done = 0, time = 0;
+  const wave = t => Math.sin(t * 1.15 + start) * .5 + Math.sin(t * 2.3 + start * 2) * .22;
+  const place = value => 270 - value * 88;
+  return {
+    target: () => place(wave(time)),
+    update(dt) {
+      time += dt;
+      mine = mix(mine, clamp((270 - stage.pointer.y) / 88, -1.2, 1.2), Math.min(1, dt * 11));
+      const gap = mine - wave(time), fine = Math.abs(gap) < (exam ? .27 : .25);
+      trail.push(mine);
+      if (trail.length > 90) trail.shift();
+      if (fine) { done += dt; life = Math.min(1, life + dt * .09); }
+      else if (time > 1.5) life -= dt * (exam ? .24 : .17);
+      if (!exam) stage.say(fine ? 'Le flux passe.' : gap > 0 ? 'Trop fort : il le refuse.' : 'Trop faible : donnez davantage.');
+      if (life <= 0) return stage.lose('Le flux s’est rompu.');
+      if (done >= total) stage.win();
+    },
+    draw(ctx) {
+      ctx.drawImage(cached('give', (c, random) => { wash(c, 240, 270, 200, .3, random); wash(c, 240, 480, 170, .3, random); drops(c, 240, 330, 220, 30, random); }), 0, 0, W, H);
+      ctx.fillStyle = 'rgba(31,111,84,.2)';
+      ctx.beginPath();
+      for (let x = 30; x <= 450; x += 6) ctx.lineTo(x, place(wave(time + (x - 240) / 130)) - 22);
+      for (let x = 450; x >= 30; x -= 6) ctx.lineTo(x, place(wave(time + (x - 240) / 130)) + 22);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(163,38,27,.75)';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      for (let x = 30; x <= 450; x += 6) ctx.lineTo(x, place(wave(time + (x - 240) / 130)));
+      ctx.stroke();
+      ctx.strokeStyle = GREEN;
+      ctx.lineWidth = 6;
+      ctx.lineCap = ctx.lineJoin = 'round';
+      ctx.beginPath();
+      trail.forEach((value, i) => ctx.lineTo(240 - (trail.length - 1 - i) * 2.2, place(value)));
+      ctx.stroke();
+      drawGlow(ctx, 240, place(mine), 40, '90,200,150', .8);
+      circle(ctx, 240, place(mine), 10, '#f6fff9');
+      drawNinja(ctx, 130, 512, .95, 'sit', time, 0);
+      drawGlow(ctx, 330, 490, 90, '90,200,150', clamp(life, 0, 1) * .7);
+      drawNinja(ctx, 262, 502, .95, 'stand', time, Math.PI / 2);
+      drawFlow(ctx, [[142, 466], [190, 446 + Math.sin(time * 3) * 5], [250, 470], [300, 494]], '#3f9a74', 12, time, .4 + clamp(life, 0, 1) * .5);
+      drawEnso(ctx, 420, 118, 26, 1, 'rgba(25,22,28,.13)', 8);
+      drawEnso(ctx, 420, 118, 26, clamp(done / total, 0, 1), INK, 8);
+    }
+  };
+}
+
+const PATIENTS = [
+  ['Conscient, pouls faible', 'Fracture du bras gauche', 'Attelle posée', 'Calmer la douleur'],
+  ['Inconscient, respire', 'Plaie ouverte au flanc', 'Hémorragie comprimée', 'Recoudre la plaie'],
+  ['Désorienté, stable', 'Aucune, circuits vides', 'Transfert de chakra commencé', 'Poursuivre le transfert'],
+  ['Conscient, fiévreux', 'Piqûre à la nuque', 'Propagation ralentie', 'Identifier le poison'],
+  ['Agité, pouls rapide', 'Brûlure à la main droite', 'Plaie nettoyée', 'Poser un bandage']
+];
+const PARTS = ['État', 'Blessures', 'Soins faits', 'Priorité'];
+
+function teamExercise(stage, exam) {
+  const faults = makeFaults(stage, exam), total = exam ? 2 : 3, read = exam ? 6 : 8, list = shuffle(PATIENTS).slice(0, total), order = shuffle([0, 1, 2, 3]);
+  let index = 0, phase = 'read', left = read, told = 0, options = [];
+  function ask() {
+    phase = 'tell';
+    told = 0;
+    const patient = list[index], other = shuffle(PATIENTS.filter(item => item !== patient))[0];
+    options = shuffle([0, 1, 2, 3].map(rank => ({ rank, text: patient[rank] })).concat(shuffle([0, 1, 2, 3]).slice(0, 2).map(rank => ({ rank: -1, text: other[rank] }))));
+    options.forEach((option, i) => { option.x = 60; option.y = 172 + i * 57; option.w = 360; option.h = 47; });
+    if (!exam) stage.say('Transmettez le patient, dans le bon ordre.');
+  }
+  return {
+    get phase() { return phase; },
+    answer() { const option = options.find(item => item.rank === told); return [option.x + 20, option.y + 20]; },
+    update(dt) {
+      if (phase === 'read') {
+        left -= dt;
+        if (!exam && left > read - .3) stage.say('Retenez la fiche.');
+        if (left <= 0) ask();
+        return;
+      }
+      if (!stage.pointer.clicked) return;
+      const pick = options.find(option => !option.done && inBox(stage.pointer, option));
+      if (!pick) return;
+      if (pick.rank === told) {
+        pick.done = true;
+        told++;
+        playGood();
+        if (told < 4) return;
+        index++;
+        if (index >= total) { index = total - 1; return stage.win(); }
+        phase = 'read';
+        left = read;
+      } else faults.miss(pick.rank < 0 ? 'Ce n’est pas ce patient.' : 'Pas dans le bon ordre.');
+    },
+    draw(ctx) {
+      ctx.drawImage(cached('choice', (c, random) => { wash(c, 240, 300, 190, .3, random); drops(c, 240, 300, 220, 30, random); }), 0, 0, W, H);
+      if (phase === 'read') {
+        drawNote(ctx, 56, 160, 368, 350);
+        ctx.textAlign = 'left';
+        order.forEach((rank, i) => {
+          ctx.fillStyle = GREEN;
+          ctx.font = '24px ' + HAND;
+          ctx.fillText(PARTS[rank], 84, 206 + i * 80);
+          ctx.fillStyle = INK;
+          ctx.font = '600 20px ' + TEXT;
+          ctx.fillText(list[index][rank], 84, 233 + i * 80);
+        });
+        if (stage.playing) drawTimer(ctx, left / read);
+      } else options.forEach(option => { ctx.globalAlpha = option.done ? .3 : 1; drawChoice(ctx, option, option.text, !option.done && stage.playing && inBox(stage.pointer, option)); ctx.globalAlpha = 1; });
+      ctx.save();
+      ctx.translate(0, -8);
+      drawScore(ctx, 'Patient ' + (index + 1) + ' / ' + total, faults);
+      ctx.restore();
+    }
+  };
+}
+
+const EXERCISES = {
+  body: { title: 'Les circuits', help: 'Cliquez sur un organe du circuit demandé.', make: bodyExercise },
+  clean: { title: 'Le plateau', help: 'Clic maintenu : frottez un outil, puis vos mains au bol.', make: cleanExercise },
+  signs: { title: 'Trois types de cas', help: 'Lisez les signes et le pouls, puis choisissez.', make: (stage, exam) => choiceExercise(stage, exam, SIGNS) },
+  wound: { title: 'Hémorragie', help: 'Maintenez le clic pour presser, relâchez pour alléger.', make: woundExercise },
+  scalpel: { title: 'Incision et suture', help: 'Partez du cercle, clic maintenu, et suivez le trait.', make: scalpelExercise },
+  orb: { title: 'L’orbe blanche', help: 'Maintenez le clic, relâchez quand l’orbe atteint l’anneau.', make: orbExercise },
+  pain: { title: 'Points de pression', help: 'Cliquez sur le point quand le signal rouge y passe.', make: painExercise },
+  triage: { title: 'Afflux de blessés', help: 'Lisez le cas, puis décidez de sa priorité.', make: (stage, exam) => choiceExercise(stage, exam, TRIAGE) },
+  blade: { title: 'Extraction', help: 'Un kunai est planté. Que fait-on en premier ?', make: bladeExercise },
+  poison: { title: 'L’antidote', help: 'Lisez les symptômes, puis choisissez l’essence opposée.', make: (stage, exam) => choiceExercise(stage, exam, POISONS) },
+  give: { title: 'Le flux', help: 'Montez et descendez la souris pour suivre son rythme.', make: giveExercise },
+  team: { title: 'La transmission', help: 'Retenez la fiche, puis transmettez-la dans l’ordre du cours.', make: teamExercise }
+};
+
+const PAGES = [];
+STAGES.forEach((stage, i) => {
+  stage.lessons.forEach(id => PAGES.push({ id }));
+  PAGES.push({ id: 'exam' + i, exam: i });
+});
+const LAST = PAGES.length + 1;
+
+let earned = {};
+try { earned = JSON.parse(localStorage.getItem('medecine_stamps') || '{}') || {}; } catch (error) { earned = {}; }
+function save() { try { localStorage.setItem('medecine_stamps', JSON.stringify(earned)); } catch (error) { return; } }
+
+function buildBook() {
+  const left = [], right = [];
+  left[1] = '<div class="photo"><i class="tape a"></i><i class="tape b"></i><canvas id="photo_canvas"></canvas><p>Un soin, au camp de base.</p></div>';
+  right[0] = `<canvas id="cover_canvas"></canvas><h1>Cursus<br>médical</h1><p class="under">Section médicale de Konoha<br>D’après Tamao Serizawa</p><span class="stamp">医療</span><button id="open" type="button" aria-label="Ouvrir le carnet"></button>`;
+  right[1] = `<section class="paper lesson"><h2>Sommaire</h2><p class="under">Trois niveaux, quatre cours chacun, puis un test.</p>` + STAGES.map((stage, i) =>
+    `<p class="rank">${stage.name}</p><ul class="summary">` + stage.lessons.map((id, n) => `<li data-go="${2 + i * 5 + n}">${LESSONS[id].number} ${LESSONS[id].title}</li>`).join('') + `<li data-go="${6 + i * 5}">Test de passage</li></ul>`).join('') + `<p class="note">Lisez à gauche, prouvez-le à droite.</p></section>`;
+  PAGES.forEach((page, i) => {
+    const spread = i + 2;
+    if (page.exam === undefined) {
+      const lesson = LESSONS[page.id];
+      left[spread] = `<section class="paper lesson"><h2>${lesson.title}</h2><p class="under">Cours ${lesson.number}, ${STAGES[Math.floor(i / 5)].name.toLowerCase()}</p><canvas class="drawing" data-drawing="${page.id}"></canvas>${lesson.html}</section>`;
+    } else {
+      const stage = STAGES[page.exam];
+      left[spread] = `<section class="paper lesson"><span class="kanji">試</span><h2>Test de passage</h2><p class="under">${stage.name} vers ${stage.next.toLowerCase()}</p><p>Les quatre exercices du niveau, à la suite. Personne ne vous rappellera les règles.</p><p>Une seule faute, et tout recommence depuis le premier.</p><div class="slots">` +
+        stage.lessons.map(id => `<div class="slot" data-slot="${id}"><small>${LESSONS[id].number}</small></div>`).join('') + `</div><p class="need">Il faut les quatre cachets pour se présenter.</p><p class="note">${stage.quote}</p></section>`;
+    }
+    right[spread] = `<section class="paper stage" data-exercise="${page.id}"></section>`;
+  });
+  let html = `<div class="face board" data-spread="${LAST}">${right[LAST]}</div>`;
+  for (let i = LAST - 1; i >= 0; i--) html += `<div class="sheet" data-sheet="${i}"><div class="face${i ? ' board' : ''}"${i ? '' : ' id="cover"'} data-spread="${i}">${right[i]}</div><div class="face back board" data-spread="${i + 1}">${left[i + 1]}</div></div>`;
+  get('book').innerHTML = html.replace(/ ([:;?!])/g, '\u00a0$1');
+}
+
+function addStamp(parent, text, fresh) {
+  const old = parent.querySelector('.stamp');
+  if (old) old.remove();
+  const stamp = document.createElement('span');
+  stamp.className = 'stamp' + (fresh ? ' new' : '');
+  stamp.textContent = text;
+  parent.appendChild(stamp);
+}
+
+function element(tag, name, parent) {
+  const node = document.createElement(tag);
+  node.className = name;
+  parent.appendChild(node);
+  return node;
+}
+
+function inside(node, event) {
+  const box = node.getBoundingClientRect();
+  return event.clientX >= box.left && event.clientX <= box.right && event.clientY >= box.top && event.clientY <= box.bottom;
+}
+
+function makeStage(section, number) {
+  const page = PAGES.find(item => item.id === section.dataset.exercise), id = page.id, exam = page.exam !== undefined, level = STAGES[page.exam], info = EXERCISES[id];
+  const canvas = element('canvas', '', section), ctx = canvas.getContext('2d');
+  const title = element('p', 'title', section), count = element('p', 'count', section), status = element('p', 'status', section);
+  const button = element('button', 'start', section), label = element('span', '', button);
+  button.type = 'button';
+  let diploma = null, game = null, index = 0, tries = 0, pause = 0;
+  if (exam) {
+    diploma = element('div', 'diploma', section);
+    diploma.innerHTML = `<h2>${level.next}</h2><p class="big">合格</p><p>${level.text}</p><p class="tries"></p><p class="note">${level.quote}</p><span class="stamp">${level.seal}</span><button class="again" type="button">Repasser le test</button>`;
+    diploma.hidden = !earned[id];
+  }
+  const stage = {
+    id, playing: false, pointer: { x: W / 2, y: H / 2, down: false, clicked: false },
+    get game() { return game; },
+    get pause() { return pause; },
+    say(text) { if (status.textContent !== text) status.textContent = text; },
+    win() {
+      if (exam && index < 3) {
+        index++;
+        playGood();
+        nextExercise();
+        return;
+      }
+      stage.playing = false;
+      playStamp();
+      earned[id] = true;
+      save();
+      if (exam) {
+        diploma.querySelector('.tries').textContent = tries > 1 ? 'Reçu au bout de ' + tries + ' essais.' : 'Reçu du premier coup.';
+        diploma.hidden = false;
+        return;
+      }
+      addStamp(section, LESSONS[id].stamp, true);
+      stage.say('Acquis.');
+      label.textContent = 'Refaire';
+      button.hidden = false;
+      refreshSlots();
+    },
+    lose(reason) {
+      stage.playing = false;
+      playBad();
+      stage.say(reason + (exam ? ' Tout est à refaire.' : ' Relisez la page de gauche.'));
+      label.textContent = 'Recommencer';
+      button.hidden = false;
+    },
+    reset() {
+      stage.playing = false;
+      stage.pointer.down = stage.pointer.clicked = false;
+      stage.pointer.x = W / 2;
+      stage.pointer.y = H * .8;
+      index = 0;
+      pause = 0;
+      game = exam ? null : info.make(stage, false);
+      title.textContent = exam ? 'Test' : info.title;
+      button.hidden = false;
+      label.textContent = 'Commencer';
+      if (exam && !diploma.hidden) button.hidden = true;
+      count.textContent = tries ? 'Essai ' + tries : '';
+      const missing = exam ? level.lessons.filter(name => !earned[name]).length : 0;
+      button.disabled = missing > 0;
+      stage.say(exam ? (missing ? 'Il manque ' + ['un', 'deux', 'trois', 'quatre'][missing - 1] + (missing > 1 ? ' cachets.' : ' cachet.') : 'Prenez votre temps. Respirez.') : info.help);
+      if (!exam && earned[id]) addStamp(section, LESSONS[id].stamp, false);
+      stage.resize();
+    },
+    begin() {
+      tries++;
+      count.textContent = 'Essai ' + tries;
+      button.hidden = true;
+      index = 0;
+      stage.pointer.down = stage.pointer.clicked = false;
+      const old = exam ? null : section.querySelector('.stamp');
+      if (old) old.remove();
+      stage.playing = true;
+      nextExercise();
+    },
+    tick(dt) {
+      if (!stage.playing) return;
+      if (pause > 0) pause -= dt;
+      else game.update(dt);
+      stage.pointer.clicked = false;
+      stage.draw();
+    },
+    draw() {
+      ctx.clearRect(0, 0, W, H);
+      if (exam && !game) {
+        const random = makeRandom(12);
+        wash(ctx, W / 2, 310, 190, .4, random);
+        drawEnso(ctx, W / 2, 310, 150, 1, INK, 34);
+        drops(ctx, W / 2, 310, 230, 45, random);
+        ctx.fillStyle = INK;
+        ctx.textAlign = 'center';
+        ctx.font = '86px ' + HAND;
+        ctx.fillText(level.kanji, W / 2, 340);
+        return;
+      }
+      if (exam && pause > 0) {
+        const t = 1 - pause / 1.8;
+        ctx.globalAlpha = clamp(Math.min(t * 5, (1 - t) * 5), 0, 1);
+        ctx.fillStyle = INK;
+        ctx.textAlign = 'center';
+        ctx.font = '120px ' + HAND;
+        ctx.fillText(LESSONS[level.lessons[index]].stamp, W / 2, 330);
+        ctx.font = '30px ' + HAND;
+        ctx.fillText(LESSONS[level.lessons[index]].title, W / 2, 395);
+        ctx.globalAlpha = 1;
+        return;
+      }
+      game.draw(ctx);
+    },
+    resize() {
+      const scale = Math.min(2, window.devicePixelRatio || 1) * Math.max(1, unit * 32.4 / W);
+      canvas.width = Math.round(W * scale);
+      canvas.height = Math.round(H * scale);
+      ctx.setTransform(scale, 0, 0, scale, 0, 0);
+      stage.draw();
+    },
+    move(event) {
+      const box = canvas.getBoundingClientRect();
+      if (!box.width) return;
+      stage.pointer.x = (event.clientX - box.left) * W / box.width;
+      stage.pointer.y = (event.clientY - box.top) * H / box.height;
+    },
+    press(event) {
+      if (diploma && !diploma.hidden) {
+        if (inside(diploma.querySelector('.again'), event)) { diploma.hidden = true; stage.reset(); }
+        return;
+      }
+      if (!button.hidden) {
+        if (!button.disabled && inside(button, event)) { openAudio(); stage.begin(); }
+        return;
+      }
+      if (!inside(canvas, event)) return;
+      stage.move(event);
+      stage.pointer.down = stage.pointer.clicked = true;
+    }
+  };
+  function nextExercise() {
+    const current = exam ? level.lessons[index] : id;
+    game = EXERCISES[current].make(stage, exam);
+    pause = exam ? 1.8 : 0;
+    stage.pointer.down = false;
+    stage.say(exam ? '' : info.help);
+    title.textContent = exam ? ['Premier', 'Deuxième', 'Troisième', 'Dernier'][index] + ' exercice' : info.title;
+  }
+  button.addEventListener('click', event => { if (event.detail === 0 && !button.hidden && !button.disabled) { openAudio(); stage.begin(); } });
+  return stage;
+}
+
+function refreshSlots() {
+  document.querySelectorAll('.slot').forEach(slot => { if (earned[slot.dataset.slot]) addStamp(slot, LESSONS[slot.dataset.slot].stamp, false); });
+}
+
+function drawCover() {
+  const random = makeRandom(58), size = newCanvas(502, 665, 1.5), ctx = size.ctx;
+  drawPaper(ctx, 502, 665, 19, false);
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(4, 4, 494, 657);
+  ctx.clip();
+  wash(ctx, 250, 210, 210, .5, random);
+  drawGlow(ctx, 251, 225, 150, '240,238,222', .95);
+  const ring = [];
+  for (let i = 0; i <= 14; i++) { const angle = 1 + i / 14 * 5.95; ring.push([251 + Math.cos(angle) * (152 + i * .6), 212 + Math.sin(angle) * (150 - i * .5)]); }
+  brush(ctx, ring, 30, INK, random);
+  brush(ctx, ring.map(p => [p[0] + 3, p[1] - 2]), 42, INK, random, true);
+  drawGlow(ctx, 270, 268, 120, '90,200,150', .75);
+  drawNinja(ctx, 172, 312, 1.3, 'sit', 1.1, 0);
+  drawNinja(ctx, 212, 300, 1.05, 'stand', 2, Math.PI / 2);
+  drawFlow(ctx, [[178, 250], [210, 232], [250, 256], [282, 284]], '#3f9a74', 20, 1.4, .8);
+  circle(ctx, 180, 250, 13, 'rgba(250,255,250,.95)');
+  brush(ctx, [[120, 320], [220, 316], [300, 319], [382, 315]], 7, INK, random, true);
+  drops(ctx, 330, 320, 150, 60, random);
+  ctx.restore();
+  ctx.fillStyle = 'rgba(25,18,12,.28)';
+  ctx.fillRect(14, 3, 2, 659);
+  ctx.fillRect(21, 3, 1, 659);
+  const canvas = get('cover_canvas');
+  canvas.width = size.canvas.width;
+  canvas.height = size.canvas.height;
+  canvas.getContext('2d').drawImage(size.canvas, 0, 0);
+}
+
+function drawPhoto() {
+  const canvas = get('photo_canvas'), random = makeRandom(31), width = 400, height = 464;
+  canvas.width = 800;
+  canvas.height = 928;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(2, 2);
+  ctx.fillStyle = '#d3ccbd';
+  ctx.fillRect(0, 0, width, height);
+  for (let i = 0; i < 6; i++) wash(ctx, random() * width, random() * 190, 110, .3, random);
+  circle(ctx, 318, 78, 30, '#efe9da');
+  for (let layer = 0; layer < 2; layer++) {
+    const base = 230 + layer * 30, points = [[-10, base]];
+    for (let x = 20; x <= 420; x += 40) points.push([x, base - 40 - random() * 60]);
+    ctx.globalAlpha = .3 + layer * .2;
+    ctx.fillStyle = '#3a3740';
+    shape(ctx, smooth(points, 8).concat([[420, 330], [-10, 330]]));
+    ctx.globalAlpha = 1;
+    wash(ctx, 200, base + 40, 170, .55, random, '225,219,205');
+  }
+  ctx.fillStyle = '#a49d8d';
+  ctx.fillRect(0, 318, width, height);
+  for (let i = 0; i < 60; i++) { const x = random() * 390, y = 326 + random() * 134; brush(ctx, [[x, y], [x + 14, y + 1], [x + 28, y]], 2, 'rgba(25,22,28,.35)', random, true); }
+  ctx.fillStyle = '#e4dcc9';
+  shape(ctx, [[196, 108], [30, 330], [364, 330]]);
+  ctx.fillStyle = '#4a454a';
+  shape(ctx, [[196, 130], [92, 330], [302, 330]]);
+  brush(ctx, [[196, 104], [112, 214], [26, 334]], 7, INK, random);
+  brush(ctx, [[196, 104], [280, 214], [368, 334]], 7, INK, random);
+  ctx.fillStyle = RED;
+  ctx.font = '44px ' + HAND;
+  ctx.textAlign = 'center';
+  ctx.fillText('医', 74, 318);
+  drawGlow(ctx, 208, 350, 110, '110,215,170', .95);
+  ctx.fillStyle = '#e4dcc9';
+  shape(ctx, [[150, 372], [318, 368], [334, 392], [140, 396]]);
+  drawNinja(ctx, 140, 390, .95, 'sit', 1, 0);
+  drawNinja(ctx, 178, 368, .95, 'stand', 2, Math.PI / 2);
+  drawFlow(ctx, [[146, 344], [176, 332], [206, 346], [226, 358]], '#3f9a74', 13, 1, .9);
+  drawTool(ctx, 'bandage', 96, 420, .45, 0);
+  drawTool(ctx, 'scalpel', 250, 428, .5, 1.4);
+  drawTool(ctx, 'pliers', 300, 432, .5, 1.7);
+}
+
+const DRAWINGS = {
+  body(ctx) {
+    ctx.save();
+    ctx.translate(118, -46);
+    ctx.scale(.4, .4);
+    ctx.drawImage(cached('torso', drawTorso), 0, 0, W, H);
+    drawOrgans(ctx, true);
+    ctx.restore();
+    ctx.font = '600 16px ' + TEXT;
+    const rows = [['Feu', 'feu', 30, 40], ['Eau', 'eau', 30, 78], ['Bois', 'bois', 30, 116], ['Métal', 'metal', 324, 58], ['Terre', 'terre', 324, 98]];
+    rows.forEach(row => { circle(ctx, row[2], row[3], 8, CIRCUITS[row[1]].color); ctx.fillStyle = INK; ctx.textAlign = 'left'; ctx.fillText(row[0], row[2] + 16, row[3] + 5); });
+  },
+  clean(ctx, random) {
+    wash(ctx, 210, 76, 66, .22, random);
+    ['scalpel', 'scissors', 'pliers', 'needle', 'syringe', 'bandage'].forEach((kind, i) => { const x = 42 + i * 66; if (i > 2) drawGlow(ctx, x, 76, 52, '90,200,150', .55); drawTool(ctx, kind, x, 76, .95, 0); if (i < 3) for (let n = 0; n < 5; n++) circle(ctx, x - 8 + random() * 16, 40 + n * 17, 4 + random() * 4, 'rgba(107,53,36,.75)'); });
+  },
+  signs(ctx) {
+    [['good', 'Blessure'], ['wild', 'Poison'], ['weak', 'Épuisement']].forEach((row, i) => { ctx.fillStyle = INK; ctx.font = '19px ' + HAND; ctx.textAlign = 'left'; ctx.fillText(row[1], 6, 34 + i * 48); drawPulse(ctx, 130, 28 + i * 48, 280, row[0], 1.3); });
+  },
+  wound(ctx, random) {
+    ctx.save();
+    ctx.translate(20, -46);
+    ctx.scale(.8, .4);
+    ctx.drawImage(cached('arm', drawArm), 0, 0, W, H);
+    ctx.restore();
+    for (let i = 0; i < 5; i++) { ctx.fillStyle = '#f1ecdf'; ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.beginPath(); [[130 + i * 24, 50 + i], [160 + i * 24, 51 + i], [150 + i * 24, 107 - i], [120 + i * 24, 108 - i]].forEach(p => ctx.lineTo(p[0], p[1])); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+    drops(ctx, 90, 122, 40, 16, random, '#8e1f17');
+  },
+  scalpel(ctx, random) {
+    wash(ctx, 210, 80, 66, .2, random);
+    brush(ctx, [[40, 116], [130, 100], [230, 118], [330, 104], [392, 112]], 7, '#8e1f17', random);
+    for (let i = 0; i < 6; i++) brush(ctx, [[58 + i * 26, 94], [62 + i * 26, 124]], 3, INK, random);
+    drawTool(ctx, 'scalpel', 272, 70, 1.05, Math.PI + .85);
+  },
+  orb(ctx) {
+    drawGlow(ctx, 205, 78, 74, '90,200,150', .8);
+    drawNinja(ctx, 110, 138, 1.1, 'sit', 1, 0);
+    drawNinja(ctx, 236, 126, 1.05, 'stand', 2, Math.PI / 2);
+    circle(ctx, 190, 78, 15, '#fbfffb');
+    drawFlow(ctx, [[206, 84], [236, 92], [262, 104], [290, 120]], '#3f9a74', 10, 1, .8);
+  },
+  pain(ctx, random) {
+    for (const angle of [-.5, 0, .5]) brush(ctx, [[76, 136], [76 + angle * 40, 90], [76 + angle * 76, 34]], 3, '#4c6a45', random);
+    for (let i = 0; i < 40; i++) { const line = (i % 3 - 1) * .5; circle(ctx, 76 + line * 76 * (.6 + random() * .5) + (random() - .5) * 12, 22 + random() * 44, 3 + random() * 3, i % 2 ? '#3a2d4c' : '#5b4878'); }
+    brush(ctx, [[150, 80], [210, 74], [270, 80]], 9, '#8b8074', random);
+    ctx.strokeStyle = GREEN;
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(210, 77, 24, 0, 7);
+    ctx.stroke();
+    circle(ctx, 210, 77, 6, GREEN);
+    drawTool(ctx, 'syringe', 348, 76, 1.1, .5);
+  },
+  triage(ctx) {
+    [['優', GREEN], ['急', RED], ['待', '#a07a35'], ['黒', INK]].forEach((tag, i) => { const x = 22 + i * 98; ctx.fillStyle = tag[1]; shape(ctx, [[x, 14], [x + 78, 11], [x + 80, 138], [x + 40, 122], [x + 1, 140]]); ctx.fillStyle = '#f1e9da'; ctx.font = '52px ' + HAND; ctx.textAlign = 'center'; ctx.fillText(tag[0], x + 40, 86); });
+  },
+  blade(ctx, random) {
+    [['#e8d8bd', 'peau', 18], ['#d9b48f', 'tissus', 56], ['#b77d68', 'muscle', 94]].forEach(row => { ctx.fillStyle = row[0]; ctx.fillRect(20, row[2], 380, 38); brush(ctx, [[20, row[2]], [210, row[2] - 2], [400, row[2]]], 4, INK, random); ctx.fillStyle = INK; ctx.font = '600 16px ' + TEXT; ctx.textAlign = 'left'; ctx.fillText(row[1], 32, row[2] + 25); });
+    ctx.save();
+    ctx.translate(236, 124);
+    ctx.fillStyle = '#b9bcc0';
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    [[0, 0], [-13, -40], [-6, -98], [6, -98], [13, -40]].forEach(p => ctx.lineTo(p[0], p[1]));
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#4b464c';
+    ctx.fillRect(-6, -124, 12, 28);
+    ctx.restore();
+    ctx.fillStyle = GREEN;
+    ctx.font = '26px ' + HAND;
+    ctx.textAlign = 'center';
+    ctx.fillText('三', 362, 46);
+    ctx.fillText('二', 362, 84);
+    ctx.fillText('一', 362, 122);
+  },
+  poison(ctx, random) {
+    wash(ctx, 210, 76, 66, .2, random);
+    [['#6fa6c9', '#c4562e', 72], ['#2c5f96', '#c9a857', 210], ['#8fae3c', '#4a3a5e', 348]].forEach(pair => { drawFlask(ctx, pair[2] - 32, 82, 1.1, pair[0]); drawFlask(ctx, pair[2] + 32, 82, 1.1, pair[1]); brush(ctx, [[pair[2] - 26, 130], [pair[2], 138], [pair[2] + 26, 130]], 4, INK, random); });
+  },
+  give(ctx) {
+    drawGlow(ctx, 270, 80, 74, '90,200,150', .8);
+    drawNinja(ctx, 90, 138, 1.1, 'sit', 1, 0);
+    drawNinja(ctx, 312, 140, 1.05, 'sit', 2, 0);
+    drawFlow(ctx, [[104, 84], [160, 58], [230, 104], [300, 82]], '#3f9a74', 24, 1, .9);
+  },
+  team(ctx) {
+    drawGlow(ctx, 214, 112, 74, '90,200,150', .6);
+    drawNinja(ctx, 74, 138, .95, 'stand', 1, 0);
+    drawNinja(ctx, 346, 138, .95, 'stand', 2, 0);
+    drawNinja(ctx, 210, 104, .8, 'stand', 3, 0);
+    drawNinja(ctx, 154, 128, .95, 'stand', 2, Math.PI / 2);
+  }
+};
+
+function drawLessons() {
+  document.querySelectorAll('.drawing').forEach(canvas => {
+    canvas.width = 840;
+    canvas.height = 384;
+    const ctx = canvas.getContext('2d');
+    ctx.scale(2, 2);
+    ctx.translate(0, 16);
+    DRAWINGS[canvas.dataset.drawing](ctx, makeRandom(66));
+  });
+}
+
+let unit = 14, spread = 0, side = 'left', wide = true;
+buildBook();
+const stages = [...document.querySelectorAll('.stage')].map(makeStage);
+
+function currentStage() {
+  if (spread < 2 || (!wide && side === 'left')) return null;
+  return stages.find(stage => stage.id === PAGES[spread - 2].id);
+}
+
+function show() {
+  const opened = spread > 0;
+  get('scene').classList.toggle('closed', !opened);
+  const x = !opened ? -17 : wide ? 0 : side === 'left' ? 17 : -17;
+  get('book').style.transform = `translateX(${x}em)`;
+  document.querySelectorAll('.sheet').forEach(sheet => {
+    const number = Number(sheet.dataset.sheet), turned = spread > number;
+    sheet.style.transform = turned ? `rotateY(-180deg) translateZ(${-(number + 1) * .03}em)` : `rotateY(0deg) translateZ(${(LAST + 1 - number) * .03}em)`;
+  });
+  document.querySelectorAll('.face').forEach(face => {
+    const visible = Number(face.dataset.spread) === spread;
+    face.classList.toggle('shown', visible);
+    face.classList.toggle('active', visible);
+  });
+  get('previous').disabled = !opened;
+  get('next').disabled = spread === LAST && (wide || side === 'right');
+  const active = currentStage();
+  stages.forEach(stage => { if (stage === active || stage.playing) stage.reset(); });
+}
+
+function goTo(to, way) {
+  spread = to;
+  side = way;
+  get('scene').classList.remove('still');
+  playPage();
+  show();
+}
+
+function turn(direction) {
+  if (!wide && spread > 0 && direction > 0 && side === 'left') return goTo(spread, 'right');
+  if (!wide && direction < 0 && side === 'right') return goTo(spread, 'left');
+  const to = clamp(spread + direction, 0, LAST);
+  if (to !== spread) goTo(to, direction > 0 ? 'left' : 'right');
+}
+
+function resize() {
+  const width = document.documentElement.clientWidth, height = document.documentElement.clientHeight;
+  wide = width >= height * .95;
+  unit = Math.min(width / (wide ? 70 : 35), height / 50.5) * (wide ? SETTINGS.size : 1);
+  get('scene').style.fontSize = unit + 'px';
+  const active = currentStage();
+  if (active && active.playing) active.resize();
+  else show();
+}
+
+let last_time = 0;
+function loop(now) {
+  requestAnimationFrame(loop);
+  const dt = Math.min(.05, (now - last_time) / 1000);
+  last_time = now;
+  const active = currentStage();
+  if (active && dt > 0) active.tick(dt);
+}
+
+function press(event) {
+  if (spread === 0) {
+    if (inside(get('cover_canvas'), event)) turn(1);
+    return;
+  }
+  if (spread === 1) {
+    if (!wide && side === 'left') return;
+    const line = [...document.querySelectorAll('.summary li')].find(item => inside(item, event));
+    if (line) goTo(Number(line.dataset.go), 'left');
+    return;
+  }
+  const active = currentStage();
+  if (active) active.press(event);
+}
+function drop() { stages.forEach(stage => { stage.pointer.down = false; }); }
+
+let touched = 0;
+window.addEventListener('mousedown', event => { if (event.button === 0 && Date.now() - touched > 800 && !get('menu').contains(event.target)) press(event); });
+window.addEventListener('mousemove', event => { const active = currentStage(); if (active) active.move(event); });
+window.addEventListener('mouseup', drop);
+window.addEventListener('blur', drop);
+window.addEventListener('touchstart', event => { touched = Date.now(); if (!get('menu').contains(event.target)) press(event.touches[0]); }, { passive: true });
+window.addEventListener('touchmove', event => { const active = currentStage(); if (active) active.move(event.touches[0]); }, { passive: true });
+window.addEventListener('touchend', () => { touched = Date.now(); drop(); });
+get('open').addEventListener('click', event => { if (event.detail === 0) turn(1); });
+get('previous').addEventListener('click', () => turn(-1));
+get('next').addEventListener('click', () => turn(1));
+get('home').addEventListener('click', () => { if (spread !== 1) goTo(1, 'right'); });
+window.addEventListener('resize', resize);
+window.addEventListener('keydown', event => {
+  if (event.key === 'ArrowRight') turn(1);
+  if (event.key === 'ArrowLeft') turn(-1);
+});
+
+const plate = newCanvas(200, 60, 2), style = document.createElement('style');
+brush(plate.ctx, [[14, 32], [70, 27], [130, 33], [188, 28]], 46, INK, makeRandom(12));
+style.textContent = `.board{background-image:${paperImage(50, true)}}.paper{background-image:${paperImage(3, false)}}.back .paper{background-image:${paperImage(14, false)}}.diploma{background-image:${paperImage(77, false)}}.stage .start{background-image:url(${plate.canvas.toDataURL()})}`;
+document.head.appendChild(style);
+drawCover();
+drawPhoto();
+drawLessons();
+refreshSlots();
+resize();
+requestAnimationFrame(loop);
+if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('40px "Yuji Boku"', '医療脳試合格 État'), document.fonts.load('600 18px "Klee One"', 'État'), document.fonts.load('18px "Klee One"', 'État'), document.fonts.ready]).then(() => { drawPhoto(); drawLessons(); const active = currentStage(); if (active && !active.playing) active.draw(); });
+</script>
+</body>
+</html>
